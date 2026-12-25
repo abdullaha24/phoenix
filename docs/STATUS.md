@@ -8,7 +8,7 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 
 - Phoenix is live and working. Version number and date: `live.json`. Whether the phone matches this repo: `npm run live`.
 - No code is in progress. Everything finished is released and on `main`.
-- **Waiting for his decision:** moving off Google Sheets because the app is too slow. It must stay free. Recommendation, measurements and build order: [BACKEND-MOVE.md](BACKEND-MOVE.md).
+- **Going ahead with the Cloudflare move**, because the app is too slow. It must stay free. He created his Cloudflare account and was given steps for an API token (Workers Scripts edit, D1 edit, Account Settings read). Nothing is built yet. Measurements and build order: [BACKEND-MOVE.md](BACKEND-MOVE.md).
 
 ## Last done
 
@@ -32,7 +32,7 @@ Do not reopen these unless he does.
 
 ## Next
 
-- Get his yes or no on the Cloudflare move, then follow the build order in [BACKEND-MOVE.md](BACKEND-MOVE.md).
+- When the token exists, collect it with the secure credential form (host `api.cloudflare.com`), never in chat. Then start step 1 of the build order in [BACKEND-MOVE.md](BACKEND-MOVE.md).
 
 ## Not tested
 

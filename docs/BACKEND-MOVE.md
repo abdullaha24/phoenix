@@ -1,6 +1,6 @@
 # Moving off Google Sheets: research and recommendation
 
-**Status, 25 December 2026: proposed. Abdullah has not approved the move.** Nothing in the live app has changed.
+**Status: going ahead. Nothing is built yet and the live app has not changed.** Progress: [STATUS.md](STATUS.md).
 
 ## Why Phoenix is slow
 
@@ -49,7 +49,7 @@ The open reply was 42 KB, without finished workouts. Sending the same operation 
 - Ask for the `apac` [location](https://developers.cloudflare.com/d1/configuration/data-location/) when creating the database.
 - Drafts and timers live in browser storage, which does not follow him to a new address. Switch only when no workout is active and the save queue is empty.
 
-## Build order, once approved
+## Build order
 
 1. Worker, D1 and login at a private test address, with a copy of the Sheet data. The live app stays as it is.
 2. Open from the device copy first, then refresh quietly. Keep the save queue.
