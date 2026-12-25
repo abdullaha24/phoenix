@@ -11,7 +11,10 @@ const html = fs.readFileSync(path.join(root, 'src/Index.html'), 'utf8')
 
 const previewDir = path.join(root, '.preview');
 fs.mkdirSync(previewDir, { recursive: true });
-fs.writeFileSync(path.join(previewDir, 'index.html'), html);
+// Write then rename, so a check running at the same time never reads half a page.
+const partial = path.join(previewDir, `index.${process.pid}.tmp`);
+fs.writeFileSync(partial, html);
+fs.renameSync(partial, path.join(previewDir, 'index.html'));
 
 if (process.env.PHOENIX_BUILD_ONLY === '1') {
   console.log(`Phoenix static preview: ${path.join(previewDir, 'index.html')}`);
