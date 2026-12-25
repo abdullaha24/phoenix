@@ -18,7 +18,8 @@ const layoutProblems=()=>{const root=document.querySelector('dialog[open]')||doc
  for(const node of root.querySelectorAll('button,summary,input,select')){if(!node.checkVisibility())continue;const box=node.getBoundingClientRect(),name=node.id||node.getAttribute('aria-label')||node.textContent.trim().slice(0,30)||node.outerHTML.slice(0,60);if(!box.width)continue;
   if(box.width<43.5||box.height<43.5)found.push(`${name} is ${Math.round(box.width)}x${Math.round(box.height)}`);
   if((box.right>innerWidth+1||box.left<-1)&&!node.closest('.tabs'))found.push(`${name} is off screen`);
-  if(node.tagName==='BUTTON'&&node.scrollWidth>node.clientWidth+1&&getComputedStyle(node).overflow!=='hidden')found.push(`${name} label is cut`);}
+  if(node.tagName==='BUTTON'&&node.scrollWidth>node.clientWidth+1&&getComputedStyle(node).overflow!=='hidden')found.push(`${name} label is cut`);
+  if(node.matches('.button,.chip-button,.row-actions button')){const text=document.createRange(),style=getComputedStyle(node);text.selectNodeContents(node);if(text.getBoundingClientRect().width>node.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)+1)found.push(`${name} label is squeezed`);}}
  return found;};
 async function checkLayout(width,theme){
  const context=await browser.newContext({viewport:{width,height:width<700?760:800},reducedMotion:'reduce'}),page=await context.newPage(),errors=[],problems=[];page.on('pageerror',error=>errors.push(error.message));
