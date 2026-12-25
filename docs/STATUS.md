@@ -7,10 +7,13 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 ## Now
 
 - Phoenix is live and working. Version number and date: `live.json`. Whether the phone matches this repo: `npm run live`.
-- No work is in progress. Everything finished is released and on `main`.
+- No code is in progress. Everything finished is released and on `main`.
+- **Waiting for his decision:** moving off Google Sheets because the app is too slow. It must stay free. Recommendation, measurements and build order: [BACKEND-MOVE.md](BACKEND-MOVE.md).
 
 ## Last done
 
+- **ADHD reply rules, 25 December 2026.** The [i-have-adhd skill](../.claude/skills/i-have-adhd/SKILL.md) is copied from `ayghri/i-have-adhd` (commit `658a9d0`, MIT) and loads in every session through `CLAUDE.md`. Checked in a fresh session.
+- **Backend research, 25 December 2026.** Research and a local test only. The app was not changed.
 - **Restyle, 25 December 2026.** Every screen redesigned from `DESIGN.md` for phone, laptop and PC, in day and night. Visual only. Abdullah saw it live and said it looks fine.
 - **Repo and releases, 25 December 2026.** App code moved to `src/`; `npm run ship` tests, releases, verifies and pushes in one command.
 - **Smart progression, 14 October 2026.** The current training behaviour ([report](../archive/reports/PHOENIX_SMART_PROGRESSION_2026-10-14.md)).
@@ -29,7 +32,7 @@ Do not reopen these unless he does.
 
 ## Next
 
-- Nothing agreed. Ask him what he wants.
+- Get his yes or no on the Cloudflare move, then follow the build order in [BACKEND-MOVE.md](BACKEND-MOVE.md).
 
 ## Not tested
 

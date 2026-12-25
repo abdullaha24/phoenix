@@ -15,6 +15,7 @@ Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on
 | Look and layout | Design below, then [DESIGN.md](DESIGN.md) |
 | Training content | [Research](docs/RESEARCH.md), [training plan](docs/fitness-plan-and-progression.html) |
 | Releasing, undoing, login trouble | [Releasing](docs/RELEASE.md) |
+| Speed, or moving off Google Sheets | [Backend move](docs/BACKEND-MOVE.md) |
 
 `archive/` is history. Never take current facts from it.
 
@@ -62,6 +63,8 @@ It should feel like Apple made it: calm, obvious, thumb-friendly, no clutter. 44
 Act as an experienced strength coach. Base programme changes on current sports science with links, note them in `docs/RESEARCH.md`, and follow the safety boundary in `docs/PRODUCT.md`. His selected sets, reps and loads always win over the algorithm.
 
 ## Talking to Abdullah
+
+He has ADHD. Every reply, in every session, follows the [i-have-adhd skill](.claude/skills/i-have-adhd/SKILL.md). `CLAUDE.md` loads it, so it is already on: he never has to type a command. If its text is not in your context, read it before your first reply. It turns off only when he says "stop adhd mode", and only for that session.
 
 For a big visual change he likes to be interviewed first: one question at a time in pop-ups, with pictures and your recommendation, then a final plan to approve.
 
