@@ -146,8 +146,12 @@ async function ship(description, options) {
   } catch (error) {
     if (JSON.parse(fs.readFileSync(liveFile, 'utf8')).version !== live.version) stop(`Phoenix IS released, but saving the record to GitHub failed. Push main by hand. ${error.message}`);
     console.error(`- Problem: ${error.message}`);
-    if (phoneMoved) await pointPhone(state.version, live.description);
-    await putHead(served);
+    try {
+      if (phoneMoved) await pointPhone(state.version, live.description);
+      await putHead(served);
+    } catch (undo) {
+      stop(`THE UNDO ALSO FAILED (${undo.message}). Your phone may be on the new version. Run: npm run live, then npm run rollback -- ${state.version}`);
+    }
     stop(`Release undone. Your phone ${phoneMoved ? 'is back on' : 'never left'} version ${state.version}.`);
   }
 }
