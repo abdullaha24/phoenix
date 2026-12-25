@@ -36,6 +36,12 @@ async function deploymentState() {
   const { access, executeAs } = phone.entryPoints.find(entry => entry.entryPointType === 'WEB_APP').webApp.entryPointConfig;
   return { version: phone.deploymentConfig.versionNumber, access, executeAs, devUrl: `https://script.google.com/macros/s/${test.deploymentId}/dev` };
 }
+// Google can list the old version for a few seconds after a release, so re-read before believing a mismatch.
+async function settledState() {
+  let state = await deploymentState();
+  for (let attempt = 0; state.version !== live.version && attempt < 5; attempt++) { await wait(4000); state = await deploymentState(); }
+  return state;
+}
 const isOwnerOnly = state => state.access === OWNER_ONLY.access && state.executeAs === OWNER_ONLY.executeAs;
 
 function requireCleanMain() {
@@ -76,12 +82,12 @@ function recordAndPush(record) {
   fs.writeFileSync(liveFile, `${JSON.stringify({ deploymentId: live.deploymentId, ...record }, null, 2)}\n`);
   git('add', 'live.json');
   git('commit', '--quiet', '-m', `release: Phoenix version ${record.version} - ${record.description}`);
-  git('push', '--quiet', 'origin', 'main');
+  try { git('push', '--quiet', 'origin', 'main'); } catch { stop(`Version ${record.version} IS live and recorded, but the push to GitHub failed. Push main; do not release again.`); }
   say('Recorded in live.json and pushed to main.');
 }
 
 async function status() {
-  const state = await deploymentState(), local = readSource(path.join(root, 'src'));
+  const state = await settledState(), local = readSource(path.join(root, 'src'));
   const [served, head] = await Promise.all([google.content(state.version), google.content()]);
   const pending = changedFiles(served, local), editor = changedFiles(served, head);
   say(`Live: version ${state.version} (${live.description}), ${isOwnerOnly(state) ? 'owner-only' : `ACCESS CHANGED: ${state.access}`}`);
@@ -91,7 +97,7 @@ async function status() {
 }
 
 async function check() {
-  const state = await deploymentState();
+  const state = await settledState();
   const data = await look(execUrl(), await google.content(state.version), 'live');
   say(`Version ${state.version} works: all four screens open. ${Object.keys(data.sessions).length} workouts on record.`);
   say('Screenshots: .artifacts/live/');
@@ -101,7 +107,7 @@ async function ship(description, options) {
   if (!description) stop('Say what changed: npm run ship -- "what changed"');
   requireCleanMain();
   const local = readSource(path.join(root, 'src'));
-  const state = await deploymentState();
+  const state = await settledState();
   const [served, head, project] = await Promise.all([google.content(state.version), google.content(), google.project()]);
   if (!isOwnerOnly(state)) stop(`Live access is not owner-only (${state.access} / ${state.executeAs}).`);
   if (state.version !== live.version || sourceHash(served) !== live.sourceSha256) stop('Live is not the version in live.json: someone released outside this tool. Bring that code into src/ first.');
@@ -144,7 +150,7 @@ async function ship(description, options) {
     say(`Version ${versionNumber} is live and checked at the same address, still owner-only.`);
     recordAndPush({ version: versionNumber, previousVersion: state.version, description, releasedAt: new Date().toISOString(), sourceSha256: sourceHash(local) });
   } catch (error) {
-    if (JSON.parse(fs.readFileSync(liveFile, 'utf8')).version !== live.version) stop(`Phoenix IS released, but saving the record to GitHub failed. Push main by hand. ${error.message}`);
+    if (JSON.parse(fs.readFileSync(liveFile, 'utf8')).version !== live.version) throw error; // already live and checked; only the record or push failed
     console.error(`- Problem: ${error.message}`);
     try {
       if (phoneMoved) await pointPhone(state.version, live.description);
@@ -159,7 +165,7 @@ async function ship(description, options) {
 async function rollback(target) {
   requireCleanMain();
   const version = Number(target || live.previousVersion);
-  const state = await deploymentState();
+  const state = await settledState();
   if (!Number.isInteger(version) || version < 1 || version === state.version) stop('Name an earlier version: npm run rollback -- 15');
   const files = await google.content(version);
   const description = `Rolled back from version ${state.version}`;
