@@ -213,13 +213,13 @@ function completeSession(payload) {
     var status = payload.status === 'complete' ? 'complete' : 'incomplete';
     sessions[index] = Object.assign({}, before, { status: status, completedAt: at, revision: Number(before.revision || 1) + 1, symptomJson: json_({ preSession: parseJson_(before.symptomJson, {}), perExercise: payload.exercises.reduce(function (map, item) { map[item.exerciseId] = validateSymptomResponse_(item.symptomResponse); return map; }, {}) }), finalizeKey: payload.idempotencyKey, updatedAt: at });
     replaceRecords_(PHOENIX.SHEETS.SESSIONS, sessions);
-    updateStatesFromResult_(payload, at);
+    var outcomes = updateStatesFromResult_(payload, at);
     audit_('session', payload.sessionId, 'finalize-' + status, publicSession_(before), publicSession_(sessions[index]));
     var templates = rotationTemplates_();
     var nextIndex=nextRotationPosition_(before,templates);setMeta_(PHOENIX.ROTATION_KEY, nextIndex);
     setMeta_(PHOENIX.ACTIVE_SESSION_KEY, '');
     var revision = bumpRevision_();
-    var result = { ok: true, status: status, revision: revision, nextSession: publicTemplate_(templates[nextIndex]) };
+    var result = { ok: true, status: status, revision: revision, nextSession: publicTemplate_(templates[nextIndex]), outcomes: outcomes };
     sessions = records_(PHOENIX.SHEETS.SESSIONS);
     index = sessions.findIndex(function (row) { return String(row.id) === String(payload.sessionId); });
     sessions[index].finalizeResultJson = json_(result);
@@ -304,6 +304,7 @@ function completeCardio(payload) {
 function updateStatesFromResult_(payload, at) {
   var exerciseMap = allExercises_().reduce(function (map, row) { map[row.id] = row; return map; }, {});
   var stateMap = states_().reduce(function (map, row) { map[row.stateKey || row.exerciseId] = row; return map; }, {});
+  var outcomes = [];
   payload.exercises.forEach(function (result) {
     var exercise = exerciseMap[result.exerciseId];
     if (!exercise) return;
@@ -315,9 +316,23 @@ function updateStatesFromResult_(payload, at) {
     var next = progressExerciseState_(stateMap[key], exercise, result, response);
     next.lastSessionId = payload.sessionId;
     next.updatedAt = at;
+    outcomes.push(exerciseOutcome_(stateMap[key], next, exercise, result));
     stateMap[key] = next;
   });
   replaceRecords_(PHOENIX.SHEETS.STATE, Object.keys(stateMap).map(function (key) { return stateMap[key]; }));
+  return outcomes;
+}
+
+// What this workout changed for one exercise: the targets it would have had, and the ones it has now.
+function exerciseOutcome_(before, after, exercise, result) {
+  var first = result.sets[0] || {}, key = progressionStateKey_(result.exerciseId, result.role, result.policy);
+  var item = { slotId:result.slotId, exerciseId:result.exerciseId, role:result.role, policy:result.policy, sets:result.configuredSets || result.sets.length, repMin:result.repMin, repMax:result.repMax, startWeight:first.plannedWeight };
+  function targets(state) {
+    var states = {}; if (state) states[key] = state;
+    var sets = managedPrescription_({}, item, exercise, states, 0, {}).sets;
+    return { weight:sets[0].plannedWeight, reps:sets.map(function (set) { return set.plannedValue; }) };
+  }
+  return { id:result.sessionExerciseId, from:targets(before), to:targets(after), paused:Boolean(after.safetyHold) };
 }
 
 function setPermanentSubstitution_(templateId, slotId, sourceId, replacementId, reviewedDose) {
