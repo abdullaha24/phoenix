@@ -12,6 +12,30 @@ const html=fs.readFileSync(path.join(root,'.preview/index.html'),'utf8');
 const artifacts=path.join(root,'.artifacts/browser-check');fs.mkdirSync(artifacts,{recursive:true});
 const browser=await launchBrowser();
 const results=[];
+// Every screen must fit its width, keep 44px touch targets and never cut a button's label.
+const layoutProblems=()=>{const root=document.querySelector('dialog[open]')||document,found=[];
+ if(document.documentElement.scrollWidth>innerWidth+1)found.push(`page is ${document.documentElement.scrollWidth}px wide`);
+ for(const node of root.querySelectorAll('button,summary,input,select')){if(!node.checkVisibility())continue;const box=node.getBoundingClientRect(),name=node.id||node.getAttribute('aria-label')||node.textContent.trim().slice(0,30)||node.outerHTML.slice(0,60);if(!box.width)continue;
+  if(box.width<43.5||box.height<43.5)found.push(`${name} is ${Math.round(box.width)}x${Math.round(box.height)}`);
+  if((box.right>innerWidth+1||box.left<-1)&&!node.closest('.tabs'))found.push(`${name} is off screen`);
+  if(node.tagName==='BUTTON'&&node.scrollWidth>node.clientWidth+1&&getComputedStyle(node).overflow!=='hidden')found.push(`${name} label is cut`);}
+ return found;};
+async function checkLayout(width,theme){
+ const context=await browser.newContext({viewport:{width,height:width<700?760:800},reducedMotion:'reduce'}),page=await context.newPage(),errors=[],problems=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.route('**/*',route=>route.request().url().startsWith('http://phoenix.test/')?route.fulfill({contentType:'text/html',body:html}):route.abort());
+ await page.addInitScript(value=>localStorage.setItem('phoenix:theme',value),theme);await page.goto('http://phoenix.test/');await page.locator('#today-action').waitFor();
+ const look=async name=>{await page.evaluate(()=>Promise.all(document.getAnimations().filter(motion=>motion.effect.getComputedTiming().iterations!==Infinity).map(motion=>motion.finished.catch(()=>{}))));(await page.evaluate(layoutProblems)).forEach(problem=>problems.push(`${name}: ${problem}`));},nav=name=>page.locator(`.bottom-nav [data-nav="${name}"]`).click(),close=async()=>{await page.locator('#sheet-dialog [data-sheet-close]').click();await page.waitForFunction(()=>!history.state?.phoenixSheet);};
+ assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),theme);await look('today');
+ await nav('plan');for(const tab of ['rotation','workouts','library']){await page.locator(`[data-plan-tab="${tab}"]`).click();await look(tab);}
+ await page.locator('[data-plan-tab="workouts"]').click();await page.locator('[data-workout-edit]').first().click();await look('workout editor');await close();
+ await page.locator('#settings-button').click();await look('settings');await nav('today');await page.locator('#today-action').click();await page.locator('#finish-complete').waitFor();
+ await page.locator('[data-log-target]').first().click();await page.locator('.set-details summary').nth(1).click();assert.ok(await page.locator('[data-set="1"] [data-field=actualValue]').first().isVisible(),'the set number opens its details');
+ await page.locator('#timer-start').click();assert.equal(await page.locator('.timer').getAttribute('data-state'),'running');await look('workout');
+ await page.locator('[data-ex-menu]').first().click();await look('exercise menu');await close();
+ await page.locator('#finish-complete').click();await look('early finish');await page.locator('#confirm-early-finish').click();await page.locator('#today-action').waitFor();await page.waitForFunction(()=>App.sync.state==='saved'&&!App.data.activeSession);
+ await nav('progress');await look('sessions');await page.locator('[data-view-session]').first().click();await look('session');for(const id of ['#edit-session','#delete-session'])await page.locator(id).click({trial:true});await close();await page.locator('[data-progress-tab="trends"]').click();await look('trends');
+ assert.deepEqual(errors,[]);assert.deepEqual(problems,[],`layout at ${width}px, ${theme}`);await context.close();return {width,theme,layout:'passed'};
+}
 try{
  for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
   const context=await browser.newContext({viewport}),page=await context.newPage(),errors=[];
@@ -39,5 +63,6 @@ try{
   await page.screenshot({path:path.join(artifacts,`started-${viewport.width}.png`)});assert.deepEqual(errors,[]);results.push({width:viewport.width,createCancel:'passed',emptyValidation:'passed',saveReloadRenameRetry:'passed',newSession:'passed'});await context.close();
  }
  const context=await browser.newContext(),page=await context.newPage();await page.route('**/*',route=>route.request().url().startsWith('http://phoenix.test/')?route.fulfill({contentType:'text/html',body:html}):route.abort());await page.goto('http://phoenix.test/');await page.locator('#today-action').click();await page.locator('[data-log-target]').first().click();await page.locator('#finish-complete').click();await page.getByText('Finish this workout early?',{exact:true}).waitFor();assert.match(await page.locator('#sheet-content').textContent(),/not logged/);await page.locator('#sheet-dialog [data-close]').click();await page.waitForFunction(()=>!history.state?.phoenixSheet);assert.equal(await page.evaluate(()=>window.__PHOENIX_MOCK__.bootstrapApp().recentHistory.length),0);await page.locator('#finish-complete').click();await page.locator('#confirm-early-finish').click();await page.locator('#today-action').waitFor();await page.locator('[data-nav="progress"]').click();await page.locator('[data-progress-tab="trends"]').click();await page.getByText('Latest logged set',{exact:true}).waitFor();await page.locator('.trend-history summary').first().click();assert.match(await page.locator('.trend').first().textContent(),/Day A/);await page.screenshot({path:path.join(artifacts,'trends.png')});results.push({partialFinishReview:'passed',keepLogging:'passed',intentionalEarlyFinish:'passed',trendContext:'passed'});await context.close();
+ const layouts=[320,390,768,1024,1440].flatMap(width=>['dark','light'].map(theme=>[width,theme]));while(layouts.length)results.push(...await Promise.all(layouts.splice(0,4).map(job=>checkLayout(...job))));
  fs.writeFileSync(path.join(artifacts,'results.json'),JSON.stringify(results,null,2));console.log(JSON.stringify({passed:true,results,artifacts},null,2));
 }finally{await browser.close();}

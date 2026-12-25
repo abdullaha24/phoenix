@@ -37,7 +37,7 @@ A request to change the app includes permission to ship it. Changes to docs, tes
 
 ## Design
 
-It should feel like Apple made it: calm, obvious, thumb-friendly, no clutter. 44 px touch targets, no sideways scrolling at 320 px, dark and light both correct. `DESIGN.md` is a style reference he added; the live app does not use it yet, so apply it only when he asks for a restyle.
+It should feel like Apple made it: calm, obvious, thumb-friendly, no clutter. 44 px touch targets, no sideways scrolling at 320 px, dark and light both correct. The look follows `DESIGN.md` with his choices of 25 December 2026: sage day mode, ink-black night mode, lime as the only accent, Inter semibold (600, not 900) for headlines and numbers, a sidebar with the timer on the right from 1024 px, long explanations folded, quick subtle motion. Safety and consequence notes are never folded. Colours are the variables at the top of `src/Styles.html`.
 
 ## Training content
 

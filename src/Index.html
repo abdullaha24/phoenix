@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <base target="_top"><meta charset="utf-8"><meta name="theme-color" content="#0b0d10"><link rel="icon" href="data:">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <base target="_top"><meta charset="utf-8"><meta name="theme-color" content="#0e0f0c"><link rel="icon" href="data:">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet">
   <?!= include_('Styles'); ?>
 </head>
 <body>
   <div id="app" class="app-shell" aria-busy="true">
-    <header class="topbar"><button class="wordmark" data-nav="today" aria-label="Phoenix home"><span class="mark" aria-hidden="true"></span>Phoenix</button><div class="header-actions"><button id="sync-status" class="sync-status" type="button" aria-live="polite">Saved</button><button id="settings-button" class="text-button">Settings</button><button id="theme-toggle" class="icon-button" aria-label="Switch color theme">☼</button></div></header>
+    <header class="topbar"><button class="wordmark" data-nav="today" aria-label="Phoenix home"><svg class="mark" viewBox="-1 -1 22 25" aria-hidden="true"><path d="M10 0c1 5 9 7 9 14a9 8 0 0 1-18 0c0-4 3-5 4-9 2 2 3 3 3 5 2-3 3-6 2-10z"/></svg>Phoenix</button><div class="header-actions"><button id="sync-status" class="sync-status" type="button" aria-live="polite">Saved</button><button id="settings-button" class="text-button">Settings</button><button id="theme-toggle" class="icon-button" aria-label="Switch color theme">☼</button></div></header>
     <main>
       <section id="view-today" class="view active"><div id="today-content" class="page-pad loading-state"><p class="eyebrow">Today</p><h1>Loading your plan…</h1></div></section>
       <section id="view-workout" class="view"><div id="workout-content" class="page-pad"></div></section>
@@ -17,7 +17,7 @@
     </main>
     <nav class="bottom-nav" aria-label="Primary navigation"><button data-nav="today" class="active" aria-current="page">Today</button><button data-nav="plan">Plan</button><button data-nav="progress">Progress</button></nav>
   </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
   <dialog id="sheet-dialog"><div id="sheet-content"></div></dialog>
   <dialog id="confirm-dialog"><form method="dialog"><h2 id="confirm-title">Are you sure?</h2><p id="confirm-copy" class="lede"></p><div class="dialog-actions"><button value="cancel" class="button ghost">Cancel</button><button id="confirm-action" value="confirm" class="button danger">Confirm</button></div></form></dialog>
   <?!= include_('Client'); ?>
