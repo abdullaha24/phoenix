@@ -9,6 +9,7 @@ A fast, phone-first gym logger for one person. It opens on today's workout, reco
 | Folder | What is in it |
 |---|---|
 | `src/` | The app. Exactly these files run on Google. |
+| `cloud/` | What the Cloudflare version adds ([how it works](docs/CLOUD.md)). |
 | `tests/`, `tools/` | Automatic tests, local preview and the release command. |
 | `docs/` | [Product rules](docs/PRODUCT.md), [releasing](docs/RELEASE.md), [status and handover](docs/STATUS.md), [code map](docs/CODEMAP.md), [first-time setup and troubleshooting](docs/SETUP.md), [research](docs/RESEARCH.md), [training plan](docs/fitness-plan-and-progression.html), [original brief](docs/brief/). |
 | `archive/` | Old releases, reports and screenshots. History only. |

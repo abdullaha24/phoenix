@@ -5,6 +5,9 @@ coverage/
 # Generated locally: preview build, screenshots of the live app, release captures
 .preview/
 .artifacts/
+.cloud/
+.wrangler/
+.dev.vars
 .playwright-cli/
 .gstack/
 

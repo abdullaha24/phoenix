@@ -8,7 +8,7 @@ import { calledFunction, dataSnapshot, isReadOnlyCall, missingClientLines } from
 
 const GOOGLE_APP = 'https://script.google.com';
 
-export async function checkLiveApp({ url, clientSource, screenshotDir }) {
+export async function checkLiveApp({ url, clientSource, screenshotDir, keepAnswers }) {
   await accessToken();
   const browser = await launchBrowser({ online: true });
   const problems = [];
@@ -34,8 +34,8 @@ export async function checkLiveApp({ url, clientSource, screenshotDir }) {
     const result = await app.evaluate(async () => {
       const boot = await Server.call('bootstrapApp');
       const history = await Server.call('getHistory', { limit: 100 });
-      await Server.call('previewWorkout', { workoutId: boot.nextSession.id });
-      return { boot, history, served: [...document.scripts].map(script => script.textContent).join('\n') };
+      const preview = await Server.call('previewWorkout', { workoutId: boot.nextSession.id });
+      return { boot, history, preview, served: [...document.scripts].map(script => script.textContent).join('\n') };
     });
     if (missingClientLines(clientSource, result.served).length) problems.push('the page served by Google is not this version of the app');
 
@@ -51,7 +51,7 @@ export async function checkLiveApp({ url, clientSource, screenshotDir }) {
       if (await app.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(`the ${name} screen scrolls sideways`);
       if (screenshotDir) await page.screenshot({ path: path.join(screenshotDir, `${name}.png`) });
     }
-    return { problems, data: dataSnapshot(result.boot, result.history) };
+    return { problems, data: dataSnapshot(result.boot, result.history), ...(keepAnswers ? { answers: { boot: result.boot, preview: result.preview } } : {}) };
   } finally { await browser.close(); }
 }
 

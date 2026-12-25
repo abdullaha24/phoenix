@@ -10,7 +10,7 @@ test('the handover loads in every session and stays short',()=>{
   assert.ok(read('docs/STATUS.md').split('\n').length<=60,'docs/STATUS.md is over 60 lines: remove what is no longer needed');
 });
 test('links between the agent docs work',()=>{
-  for(const name of ['AGENTS.md','README.md','docs/STATUS.md','docs/CODEMAP.md','docs/PRODUCT.md','docs/RELEASE.md','docs/SETUP.md','docs/BACKEND-MOVE.md'])for(const [,link] of read(name).matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g))if(!/^https?:/.test(link))assert.ok(fs.existsSync(path.join(root,path.dirname(name),link)),`${name} links to missing ${link}`);
+  for(const name of ['AGENTS.md','README.md','docs/STATUS.md','docs/CODEMAP.md','docs/PRODUCT.md','docs/RELEASE.md','docs/SETUP.md','docs/BACKEND-MOVE.md','docs/CLOUD.md'])for(const [,link] of read(name).matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g))if(!/^https?:/.test(link))assert.ok(fs.existsSync(path.join(root,path.dirname(name),link)),`${name} links to missing ${link}`);
 });
 test('the code map names only code and files that exist',()=>{
   const source=fs.readdirSync(path.join(root,'src')).map(name=>read(`src/${name}`)).join('\n'),map=read('docs/CODEMAP.md');

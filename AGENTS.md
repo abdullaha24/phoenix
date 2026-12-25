@@ -15,7 +15,7 @@ Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on
 | Look and layout | Design below, then [DESIGN.md](DESIGN.md) |
 | Training content | [Research](docs/RESEARCH.md), [training plan](docs/fitness-plan-and-progression.html) |
 | Releasing, undoing, login trouble | [Releasing](docs/RELEASE.md) |
-| Speed, or moving off Google Sheets | [Backend move](docs/BACKEND-MOVE.md) |
+| The Cloudflare version | [Cloud](docs/CLOUD.md), [why](docs/BACKEND-MOVE.md) |
 
 `archive/` is history. Never take current facts from it.
 
@@ -43,6 +43,7 @@ The next session knows only what is on `main`. After each finished piece of work
 - Never change, delete or add rows in the live Sheet, and never run `setupProject()` on it, unless he asks for exactly that. Never test with writes on the live app.
 - Never release any other way (`clasp push`, `clasp deploy`, the editor). `npm run ship` is what keeps the address, owner-only access and data safe.
 - Never change the deployment ID or widen access beyond "Only myself". Either would break or expose his app.
+- Never `import --replace` on Cloudflare once he has logged real workouts there. It overwrites them.
 - Never skip or weaken a test to get a release out.
 
 ## Code rules

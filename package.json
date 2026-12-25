@@ -6,19 +6,22 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tools/browser-check.mjs",
-    "check": "npm test && npm run test:browser",
+    "check": "npm test && npm run test:browser && npm run test:cloud",
     "preview": "node tools/preview-server.mjs",
     "preview:build": "PHOENIX_BUILD_ONLY=1 node tools/preview-server.mjs",
     "live": "node tools/release.mjs status",
     "live:check": "node tools/release.mjs check",
     "ship": "node tools/release.mjs ship",
     "rollback": "node tools/release.mjs rollback",
-    "clasp": "clasp"
+    "clasp": "clasp",
+    "cloud": "node tools/cloud.mjs",
+    "test:cloud": "node tools/cloud-check.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
-    "@google/clasp": "3.4.1"
+    "@google/clasp": "3.4.1",
+    "wrangler": "4.177.0"
   }
 }
