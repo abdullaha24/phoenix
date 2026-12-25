@@ -38,7 +38,6 @@ Do not reopen these unless he does.
 | Logging a missed set | Minus and plus on every set row. He chose this over a number strip |
 | Reps left | Replaced by one "Too hard" switch per exercise |
 | Rest timer | Starts by itself, slim bar, bottom menu hidden during a workout |
-| Building big changes | He asked for an Opus 5.6 agent to do the building, reviewed before release |
 
 ## Next
 
