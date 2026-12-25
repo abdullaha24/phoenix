@@ -1,8 +1,8 @@
 {
   "deploymentId": "AKfycbz2Usu73kxRb5i0BMXIjd9jqDKYd8Wp9UPz79RBKXDvVWSWCPqUedoIBx2Q5Hfm238U",
-  "version": 15,
-  "previousVersion": 14,
-  "description": "Phoenix smart progression and flexible targets",
-  "releasedAt": "2026-10-14T08:29:53.818Z",
+  "version": 16,
+  "previousVersion": 15,
+  "description": "Same app, first release through the new automatic pipeline",
+  "releasedAt": "2026-12-25T04:14:04.569Z",
   "sourceSha256": "b25ca12464a70384f19fd1efa541f5ee09818022e8818e487a7163a4f63d4d97"
 }
