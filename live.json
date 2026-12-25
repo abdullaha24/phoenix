@@ -1,8 +1,8 @@
 {
   "deploymentId": "AKfycbz2Usu73kxRb5i0BMXIjd9jqDKYd8Wp9UPz79RBKXDvVWSWCPqUedoIBx2Q5Hfm238U",
-  "version": 16,
-  "previousVersion": 15,
-  "description": "Same app, first release through the new automatic pipeline",
-  "releasedAt": "2026-12-25T04:14:04.569Z",
-  "sourceSha256": "b25ca12464a70384f19fd1efa541f5ee09818022e8818e487a7163a4f63d4d97"
+  "version": 18,
+  "previousVersion": 16,
+  "description": "New look for phone, laptop and PC. Same features and data.",
+  "releasedAt": "2026-12-25T04:55:14.718Z",
+  "sourceSha256": "f9fd75ad7fab2b5f9ca6125c6c53b1dfb5d2c6f2830f35c225f3cca8786daae6"
 }
