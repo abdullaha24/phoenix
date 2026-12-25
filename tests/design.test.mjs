@@ -22,5 +22,5 @@ test('DESIGN.md colours and typeface are applied, with one accent',()=>{
 test('safety and consequence notes are never folded away',()=>{
   const folded=[...client.matchAll(/\$\{more\(([\s\S]*?)\)\}/g)].map(match=>match[1]).join('\n');
   assert.ok(folded.includes('About this plan'));
-  for(const note of ['Start back squats only after establishing a tolerable return.','Discomfort hold: replace or modify this exercise.','Finishing early marks this session Complete','Saving applies immediately to the same exercise'])assert.ok(client.includes(note)&&!folded.includes(note),note);
+  for(const note of ['Start back squats only after establishing a tolerable return.','Paused after pain. Replace this exercise or change it.','An exercise with an empty set keeps the same targets next time.','A new weight applies at once','Restart an exercise only when it no longer hurts.','Phoenix pauses this exercise until you restart it in Settings.'])assert.ok(client.includes(note)&&!folded.includes(note),note);
 });

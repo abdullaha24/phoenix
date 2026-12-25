@@ -25,16 +25,12 @@ test('v3 client compiles and persists a serialized mutation queue', () => {
   for (const label of ['Saved', 'Saving…', 'On device · retrying', 'Review conflict']) assert.ok(script.includes(label));
 });
 
-test('minimal set row logs attempts and separates target achievement', () => {
-  assert.ok(script.includes('Log target'));
-  assert.ok(script.includes('attemptStatus'));
-  assert.ok(script.includes('targetStatus'));
-  assert.match(script, /function commitAttempt/);
-  assert.doesNotMatch(script, /class="done-toggle"/);
+test('set row logs what it shows and separates target achievement', () => {
+  const row = functionSource('attemptMarkup');
+  assert.match(row, /data-log-set/); assert.match(row, /data-reps-step/); assert.match(row, /data-weight-open/);
+  assert.doesNotMatch(row, /<details|Log target|Target met|Below target|Not logged|reps left/);
+  assert.ok(script.includes('attemptStatus')); assert.ok(script.includes('targetStatus'));
   assert.doesNotMatch(script, /data-field="status"/);
-  assert.match(functionSource('attemptMarkup'), /<details class="set-details">/);
-  assert.match(functionSource('attemptMarkup'), /Actual/);
-  assert.match(functionSource('attemptMarkup'), /actualWeight\?\?set\.plannedWeight/);
 });
 
 test('modal sheets expose a persistent close control and contain browser Back', () => {
@@ -54,6 +50,7 @@ test('workout editing keeps focused set fields clear of floating controls', () =
   const focus = functionSource('focusWorkoutField');
   assert.match(binding, /focusWorkoutField/);
   assert.match(binding, /key==='Enter'/);
+  assert.match(fs.readFileSync(path.join(root,'Styles.html'),'utf8'), /\.workout-editing \.timer\{display:none\}/);
   assert.match(focus, /workout-editing/);
   assert.match(focus, /scrollIntoView/);
 });
@@ -65,42 +62,35 @@ test('exercise-library empty state explains recovery and clears filters', () => 
   assert.match(library, /Clear filters/);
 });
 
-test('idle timer follows selection while running timer stays pinned', () => {
-  const selection = functionSource('selectTimerExercise');
-  assert.match(selection, /timerPinned\(\)|App\.timer\.state\s*!==\s*['"]idle['"]/);
-  assert.match(selection, /sessionExerciseId/);
-  assert.match(functionSource('updateSet'), /selectTimerExercise\(i\)/);
-  assert.match(functionSource('commitAttempt'), /selectTimerExercise\(i\)/);
+test('idle timer follows selection while a started timer stays with its set', () => {
+  assert.match(functionSource('selectTimerExercise'), /timerPinned\(\)/);
+  assert.match(functionSource('selectTimerExercise'), /sessionExerciseId/);
+  assert.match(functionSource('timerPinned'), /!=='idle'/);
+  assert.match(functionSource('toggleSet'), /selectTimerExercise\(i\)/);
   assert.match(script, /deadline=Date\.now\(\)\+App\.timer\.remaining\*1000/);
 });
 
-test('set details and actual inputs bind their exact exercise unless the timer is running or paused',()=>{
-  const binding=functionSource('bindWorkout'),pinned=functionSource('timerPinned'),selection=functionSource('selectTimerExercise');
-  assert.match(binding,/\.set-details/);
-  assert.match(binding,/addEventListener\('toggle'/);
-  assert.match(binding,/\[data-field\]/);
-  assert.match(binding,/addEventListener\('focus'/);
-  assert.match(binding,/addEventListener\('pointerdown'/);
-  assert.match(pinned,/running/);
-  assert.match(pinned,/paused/);
-  assert.doesNotMatch(pinned,/complete/);
+test('touching an exercise or its fields selects exactly that exercise',()=>{
+  const binding=functionSource('bindWorkout'),selection=functionSource('selectTimerExercise');
+  assert.match(binding,/addEventListener\('focusin',\(\)=>selectTimerExercise\(i\)\)/);
+  assert.match(functionSource('focusWorkoutField'),/selectTimerExercise\(i\)/);
   assert.doesNotMatch(selection,/nextTimerExercise/);
   assert.match(selection,/bindTimerExercise\(ex\.sessionExerciseId\)/);
 });
 
 test('idle selection immediately patches the visible timer while running selection stays pinned',()=>{
-  const label={textContent:'Box squat'},display={textContent:'2:30'},start={textContent:'Start'};
+  const label={textContent:'Box squat'},display={textContent:'2:30'};
   const storage=new Map([['phoenix:timer:session',JSON.stringify({state:'idle',recommended:150,remaining:150,deadline:987654,handle:null,sessionExerciseId:'squat',label:'Box squat'})]]);
   const localStorage={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,String(value))};
   const context=vm.createContext({
     App:{workout:{sessionId:'session',exercises:[{sessionExerciseId:'squat',name:'Box squat',restSeconds:150},{sessionExerciseId:'bench',name:'Bench press',restSeconds:120}]},selectedExerciseId:'squat',timer:{state:'idle',recommended:90,remaining:90,deadline:0,handle:null,sessionExerciseId:'',label:''},timerKey:id=>`phoenix:timer:${id}`},
-    document:{querySelector:selector=>selector==='.timer-label'?label:null,getElementById:id=>id==='timer-display'?display:id==='timer-start'?start:null},
+    document:{querySelector:selector=>selector==='.timer-label'?label:null,getElementById:id=>id==='timer-display'?display:null},
     localStorage,Number,JSON,Object,setInterval:()=>1
   });
   context.nextTimerExercise=()=>context.App.workout.exercises[0];
   context.parse=value=>JSON.parse(value);
   context.formatTimer=value=>`${Math.floor(value/60)}:${String(value%60).padStart(2,'0')}`;
-  for(const name of ['patchTimerUI','timerPinned','persistTimer','restoreTimer','bindTimerExercise','selectTimerExercise'])vm.runInContext(functionSource(name),context);
+  for(const name of ['timerText','timerLabel','timerAction','patchTimerUI','timerPinned','persistTimer','restoreTimer','setTimerExercise','bindTimerExercise','selectTimerExercise'])vm.runInContext(functionSource(name),context);
   context.restoreTimer('session');
   assert.equal(context.App.timer.remaining,150);
   assert.equal(context.App.timer.deadline,987654);
@@ -109,7 +99,7 @@ test('idle selection immediately patches the visible timer while running selecti
   assert.equal(context.App.timer.recommended,120);
   assert.equal(context.App.timer.remaining,120);
   assert.equal(context.App.timer.deadline,0);
-  assert.equal(label.textContent,'Bench press');
+  assert.equal(label.textContent,'Rest · Bench press');
   assert.equal(display.textContent,'2:00');
   const persisted=JSON.parse(storage.get('phoenix:timer:session'));
   assert.equal(persisted.sessionExerciseId,'bench');
@@ -119,7 +109,7 @@ test('idle selection immediately patches the visible timer while running selecti
   context.App.timer.state='running';
   context.selectTimerExercise(0);
   assert.equal(context.App.timer.sessionExerciseId,'bench');
-  assert.equal(label.textContent,'Bench press');
+  assert.equal(label.textContent,'Rest · Bench press');
   assert.equal(display.textContent,'2:00');
 });
 
@@ -132,24 +122,17 @@ test('replacement sheet searches the full exercise bank and always has a close a
   assert.match(script, /Add exercise/);
 });
 
-test('incompatible replacements require an explicit dose and calibration review', () => {
+test('incompatible replacements require an explicit check of the targets', () => {
   const activeReview = functionSource('applyReplacement');
-  const permanentChoice = functionSource('openQuickSwapChoices');
-  const permanentReview = functionSource('reviewPermanentReplacement');
   for (const field of ['replacement-load', 'replacement-sets', 'replacement-min', 'replacement-max', 'replacement-rest']) {
     assert.ok(activeReview.includes(field), `active replacement review is missing ${field}`);
   }
   assert.match(activeReview, /New exercise/);
-  assert.match(activeReview, /Apply replacement/);
   assert.match(activeReview, /data-close/);
-  assert.match(permanentChoice, /reviewPermanentReplacement/);
-  assert.doesNotMatch(permanentChoice, /item\.exerciseId=replacement\.id/);
-  for (const field of ['permanent-replacement-load', 'permanent-replacement-sets', 'permanent-replacement-min', 'permanent-replacement-max', 'permanent-replacement-rest']) {
-    assert.ok(permanentReview.includes(field), `permanent replacement review is missing ${field}`);
-  }
-  assert.match(permanentReview, /New exercise/);
-  assert.match(permanentReview, /Apply replacement/);
-  assert.match(permanentReview, /data-close/);
+  // The permanent swap lives in the Plan editor: similar exercises first, and a visible note.
+  assert.match(functionSource('slotMarkup'), /Closest matches/);
+  assert.match(functionSource('changeSlotExercise'), /sets, reps and weight are reset/);
+  assert.match(functionSource('changeSlotExercise'), /note\.hidden=false/);
 });
 
 test('Program supports complete workout lifecycle and insertion reordering', () => {
@@ -158,16 +141,6 @@ test('Program supports complete workout lifecycle and insertion reordering', () 
   }
   assert.match(script, /pointerdown|PointerEvent/);
   assert.match(script, /insertBefore|splice/);
-});
-
-test('starting-weight save diffs against its rendered baseline', () => {
-  const markup = functionSource('quickWeightWorkout');
-  const save = functionSource('saveQuickWeights');
-  assert.match(markup, /data-(?:original|baseline)/);
-  assert.match(save, /filter\(/);
-  assert.match(save, /STARTING_WEIGHT_SET/);
-  assert.doesNotMatch(save, /Server\.call\('saveStartingWeights'/);
-  assert.doesNotMatch(save, /await refresh\(\)/);
 });
 
 test('session finalization drains pending session mutations first', () => {
@@ -191,20 +164,17 @@ test('rotation and conflicts use durable versions and explicit recovery',()=>{
 });
 
 test('starting-weight patches synchronize the slot and progression state',()=>{
-  const patches=functionSource('applyPatches'),local=functionSource('applyStartingWeightLocal'),save=functionSource('saveQuickWeights');
+  const patches=functionSource('applyPatches'),local=functionSource('applyStartingWeightLocal');
   assert.match(patches,/applyStartingWeightLocal\(p\.workoutId,p\.slotId,p\.weight,p\.state\)/);
   assert.match(local,/slot\.startWeight=Number\(weight\)/);
   assert.match(local,/next\.workingWeight=Number\(weight\)/);
-  assert.match(save,/applyStartingWeightLocal\(change\.workoutId,change\.slotId,change\.weight\)/);
 });
 
-test('320px workout layout reflows timer and set actions without shrinking buttons',()=>{
+test('320px workout layout wraps set actions without shrinking buttons',()=>{
   const css=fs.readFileSync(path.join(root,'Styles.html'),'utf8');
   assert.match(css,/button\{min-width:44px;min-height:44px\}/);
   assert.match(css,/\.sync-status\{min-height:44px\}/);
-  assert.match(css,/@media\(max-width:390px\)[\s\S]*?\.timer\{grid-template-columns:minmax\(0,1fr\)\}/);
-  assert.match(css,/\.timer-actions\{display:grid;grid-template-columns:repeat\(5,minmax\(44px,1fr\)\)/);
-  assert.match(css,/\.attempt-row>\[data-log-target\]\{grid-column:2;width:100%\}/);
-  assert.match(css,/\.reason details summary\{min-height:44px;display:flex;align-items:center\}/);
+  assert.match(css,/@media\(max-width:350px\)[\s\S]*?\.set-log\{order:1;grid-column:2\/-1/);
+  assert.match(css,/\.stepper button\{width:44px;height:48px/);
   assert.match(css,/\.inline-check input\{width:44px;height:44px;min-width:44px;min-height:44px/);
 });

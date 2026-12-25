@@ -50,10 +50,10 @@ try {
 
   await page.locator('#today-action').click();
   await page.locator('#view-workout.active').waitFor();
-  const sets = await page.locator('[data-log-target]').count();
-  await page.locator('[data-log-target]').first().click(); await saved(page);
+  const sets = await page.locator('[data-log-set]').count();
+  await page.locator('[data-log-set]').first().click(); await saved(page);
   await phone.context.setOffline(true);
-  await page.locator('[data-log-target].primary').first().click(); await page.locator('[data-log-target].primary').first().click();
+  await page.locator('[data-log-set].primary').first().click(); await page.locator('[data-log-set].primary').first().click();
   await page.waitForTimeout(1500);
   assert.equal(await page.evaluate(() => Sync.pending()), true);
   await page.reload(); await ready(page);
@@ -64,7 +64,7 @@ try {
 
   // Reopen mid-workout from the copy and log at once, while the first check is still running.
   await page.reload(); await ready(page); await page.evaluate(() => navigate('workout'));
-  await page.locator('[data-log-target].primary').first().click(); await page.waitForTimeout(1200); await saved(page);
+  await page.locator('[data-log-set].primary').first().click(); await page.waitForTimeout(1200); await saved(page);
   assert.equal(await page.evaluate(() => App.sync.state), 'saved');
   step('logging straight after reopening saves without a conflict');
 
@@ -75,9 +75,12 @@ try {
   assert.equal(await other.evaluate(() => App.workout.exercises.flatMap(ex => ex.sets).filter(set => set.attemptStatus === 'logged').length), 4);
   step('a second device signs in with the passkey and sees the same workout');
 
-  for (let left = await page.locator('[data-log-target]', { hasText: 'Log target' }).count(); left; left--) await page.locator('[data-log-target].primary, [data-log-target].ghost').filter({ hasText: 'Log target' }).first().click();
-  assert.equal(await page.locator('[data-log-target]', { hasText: 'Undo' }).count(), sets);
-  await page.locator('#finish-complete').click();
+  while (await page.locator('.set-log').count()) await page.locator('.set-log').first().click();
+  assert.equal(await page.locator('.set-undo').count(), sets);
+  await page.locator('#finish-workout').click(); await page.locator('#save-workout-finish').click();
+  await page.getByText('20 → 25 kg').first().waitFor({ timeout: 15_000 });
+  step('the summary shows the next targets the server worked out');
+  await page.locator('.dialog-actions [data-close]').click();
   await page.waitForFunction(() => !App.data.activeSession && !App.sync.finish, null, { timeout: 15_000 }); await saved(page);
   await page.waitForFunction(() => App.data.recentHistory.length === 1, null, { timeout: 10_000 });
   const next = await page.evaluate(() => App.data.nextSession.name);
@@ -88,9 +91,10 @@ try {
 
   // The laptop opens from an old copy after the phone changed something.
   await other.goto('about:blank');
-  await page.locator('#settings-button').click();
-  await page.locator('[data-start-weight]').first().fill('42.5'); await page.locator('#save-starting-weights').click(); await saved(page);
-  await other.goto(site.url); await other.waitForFunction(() => document.querySelector('[data-start-weight]')?.value === '42.5', null, { timeout: 10_000 });
+  await page.locator('.bottom-nav [data-nav="plan"]').click(); await page.locator('[data-plan-tab="workouts"]').click(); await page.locator('[data-workout-edit]').first().click();
+  await page.locator('[data-start]').first().fill('42.5'); await page.locator('#save-workout').click(); await page.getByText('Saved · workout version').waitFor({ timeout: 15_000 }); await saved(page);
+  await page.locator('.sheet-scroll-body [data-close]').click();
+  await other.goto(site.url); await other.waitForFunction(() => typeof App !== 'undefined' && App.data && slotWorkingLoad(App.data.rotation[0].items[0]) === 42.5, null, { timeout: 10_000 });
   step('a device with an old copy catches up by itself');
 
   const opening = [];

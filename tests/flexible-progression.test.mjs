@@ -38,11 +38,6 @@ test('behavior migration preserves history, current loads, rotation, custom work
 
 test('a missed target at the same load retains the intended next rep targets',()=>{const {c,t,a}=runtime();t.ExerciseState[0].setTargetsJson='[11,11,11]';const p=c.buildPrescription_({id:'a',items:[a]},{bench:t.Exercises[0]},{[t.ExerciseState[0].stateKey]:t.ExerciseState[0]},{} )[0],next=c.progressExerciseState_(t.ExerciseState[0],t.Exercises[0],logged(p,9,40),{});assert.equal(next.workingWeight,40);assert.deepEqual(Array.from(JSON.parse(next.setTargetsJson)),[11,11,11]);});
 
-test('2+ confirmation shows explicit state, touches logged sets only, and undo restores entered effort',()=>{
- const c=vm.createContext({console,document:{addEventListener(){}},Date,Math,Number,String,Boolean,Array,Object,JSON});vm.runInContext(fs.readFileSync(path.join(root,'Client.html'),'utf8').replace(/^<script>/,'').replace(/<\/script>\s*$/,''),c);
- vm.runInContext("App.workout={exercises:[{measureUnit:'reps',sets:[{status:'complete',rir:''},{status:'complete',rir:3},{status:'pending',rir:''}]}]};saveDraft=()=>{};renderWorkout=()=>{};toast=()=>{};",c);
- let ex=vm.runInContext('App.workout.exercises[0]',c);assert.equal(c.rirConfirmationState(ex).confirmed,1);assert.match(c.rirConfirmationMarkup(ex),/aria-pressed="false"/);c.toggleRirConfirmation(0);assert.equal(ex.sets[0].rir,2);assert.equal(ex.sets[1].rir,3);assert.equal(ex.sets[2].rir,'');assert.match(c.rirConfirmationMarkup(ex),/aria-pressed="true"/);assert.match(c.rirConfirmationMarkup(ex),/2 of 2 logged sets confirmed/);c.toggleRirConfirmation(0);assert.equal(ex.sets[0].rir,'');assert.equal(ex.sets[1].rir,3);
-});
 test('workout editor displays shared current load without treating an untouched field as a reset',()=>{
  const c=vm.createContext({console,document:{addEventListener(){}},Date,Math,Number,String,Boolean,Array,Object,JSON});vm.runInContext(fs.readFileSync(path.join(root,'Client.html'),'utf8').replace(/^<script>/,'').replace(/<\/script>\s*$/,''),c);
  const old={slotId:'slot',exerciseId:'bench',role:'secondary',policy:'double-progression',sets:3,repMin:8,repMax:12,startWeight:40,restSeconds:120,managed:true,calibration:false,order:0};
