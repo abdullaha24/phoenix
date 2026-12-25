@@ -23,7 +23,7 @@ Where things are and what catches people out. Search for the names; line numbers
 | Today | `renderToday`, `dosePreview` |
 | Workout screen, one set | `renderWorkout`, `exerciseMarkup`, `attemptMarkup` |
 | Logging or undoing a set | `toggleTargetAttempt`, `commitAttempt` |
-| Rest timer | `timerMarkup`, `patchTimerUI`, `tickTimer`, `toggleTimer` |
+| Rest timer | `timerMarkup`, `patchTimerUI`, `tickTimer`, `toggleTimer`. Size and look: the `.timer` rules in `src/Styles.html`, base first, then each width |
 | Finishing | `finishStrength`, `reviewEarlyFinish`, then `completeSession` on the server |
 | Plan tabs | `renderRotation`, `renderWorkouts`, `renderLibrary`, `editWorkout` |
 | Progress | `renderSessions`, `renderTrends`, then `progressSummary_` on the server |
@@ -39,6 +39,7 @@ Where things are and what catches people out. Search for the names; line numbers
 - **Popup footers are automatic.** `openSheet` pins the last `.dialog-actions` or `.finish-actions` to the bottom and scrolls the rest.
 - **Phone timer buttons show icons, but keep their words** for screen readers. The icon follows `data-state` on `.timer`.
 - **The set number opens the set's details.** Its control is an invisible strip over the number, at least 44 px wide.
-- **Layout changes at 350, 720 and 1024 px.** From 1024 px the header becomes the sidebar.
+- **Main layout changes are at 350, 720 and 1024 px**, with small adjustments at 390, 480 and 1199. The phone timer reflows at 350, although a test in `tests/client-v3.test.mjs` reads as if it were 390. From 1024 px the header becomes the sidebar.
+- **Browser-check pictures use a fallback font**, because the check blocks the internet. Judge layout there, and lettering in `npm run preview` or the live pictures.
 - **Measure popups after their opening animation.** Mid-animation, a 44 px button reads as 43.
 - **The blue bar above the live app is Google's.** It cannot be styled.

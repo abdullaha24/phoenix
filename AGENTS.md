@@ -22,7 +22,7 @@ Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on
 
 1. Read the code involved. Check Apps Script, browser or training-science facts against current sources; do not rely on memory.
 2. Make the change in `src/`, with a test in `tests/` that fails without it.
-3. Run `npm run check`. Look at the changed screen yourself at 390 px wide, in dark and light.
+3. Run `npm run check`. Look at the changed screen yourself in dark and light: the check saves each main screen to `.artifacts/browser-check/` as `<screen>-390-dark.png`, and the same for `light` and `1440`.
 4. Commit, then `npm run ship -- "what changed, in plain words"`. It tests again, tries the new code on Google against the real data, releases, verifies, and pushes `main`. If anything fails it puts the old version back.
 5. Open the changed screen's screenshot in `.artifacts/live/`. Then hand over, as below.
 
