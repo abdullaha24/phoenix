@@ -1,8 +1,8 @@
 {
   "deploymentId": "AKfycbz2Usu73kxRb5i0BMXIjd9jqDKYd8Wp9UPz79RBKXDvVWSWCPqUedoIBx2Q5Hfm238U",
-  "version": 18,
-  "previousVersion": 16,
-  "description": "New look for phone, laptop and PC. Same features and data.",
-  "releasedAt": "2026-12-25T04:55:14.718Z",
-  "sourceSha256": "f9fd75ad7fab2b5f9ca6125c6c53b1dfb5d2c6f2830f35c225f3cca8786daae6"
+  "version": 19,
+  "previousVersion": 18,
+  "description": "New look, with centred button labels. Same features and data.",
+  "releasedAt": "2026-12-25T04:59:36.916Z",
+  "sourceSha256": "abd753139760e8778924e260166a6603d2121ccb22c5932ade8066216dbf6cd1"
 }
