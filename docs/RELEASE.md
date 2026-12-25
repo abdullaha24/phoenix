@@ -14,6 +14,8 @@
 
 If step 3 to 6 fails, the old version is put back automatically.
 
+Google can list the old version for up to a minute after a release. The tool waits for three matching reads, so a pause there is normal.
+
 The live check is read-only: only `bootstrapApp`, `getHistory` and `previewWorkout` may run, and any other call is blocked before it reaches Google. It proves the app loads and reads correctly. Logging and saving are covered by the local tests, not on the live Sheet.
 
 `bootstrapApp` also runs pending migrations, so for a release that contains one, step 4 is the moment it changes the Sheet. That is why the next section exists.
@@ -45,6 +47,8 @@ Rolling back code does not undo a migration. If data is wrong, stop and tell Abd
 ## How the login works
 
 The tools use one saved Google login in `~/.clasprc.json`, the same one Abdullah's other Apps Script projects use. The session-start hook copies it there from a private repo. The name of that repo is in the cloud environment variable `GOOGLE_LOGIN_REPO`, never in this public repo. The login is sent only to Google and never printed.
+
+If a session starts with only this repo, Claude attaches the private one and the app may show one **Add repo** approval. Choosing both repos when starting the session avoids it. Neither case needs a Google sign-in.
 
 `live.json` and `.clasp.json` hold the deployment and script IDs. These are addresses, not keys: Google still requires the owner's login.
 
