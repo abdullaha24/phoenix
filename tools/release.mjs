@@ -117,6 +117,7 @@ async function check() {
 }
 
 async function ship(description, options) {
+  if (!options.has('--bring-back-google')) stop('Phoenix moved to Cloudflare. Release with: npm run cloud -- deploy. The Google app stays frozen as a fallback.');
   if (!description) stop('Say what changed: npm run ship -- "what changed"');
   requireCleanMain();
   const local = readSource(path.join(root, 'src'));

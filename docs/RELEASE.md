@@ -1,4 +1,6 @@
-# Releasing Phoenix
+# The old Google app
+
+**Not in use since 25 December 2026.** Phoenix now runs on Cloudflare: see [CLOUD.md](CLOUD.md). The Google app stays frozen as a fallback. Do not release to it. The rest of this page is only for bringing it back, if he asks.
 
 `npm run ship -- "what changed"` is the only way to release. It takes about 3 to 4 minutes and needs a clean, committed `main`.
 

@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { build } from '../tools/cloud.mjs';
 import { createCalls } from '../cloud/calls.mjs';
 import { insertStatement, load, runOnSheet, schemaSql } from '../cloud/sheet.mjs';
+import { missingWorkouts } from '../tools/cloud-import.mjs';
 import { fakeD1 } from './fake-d1.mjs';
 
 build();
@@ -141,4 +142,9 @@ test('two devices saving at the same moment never overwrite each other, and a br
 test('unknown requests are refused', async () => {
   const { db, call } = await online(seed());
   for (const name of ['setMeta_', 'constructor', 'toString', 'setupProject', 'replaceRecords_']) await assert.rejects(call(db, name), /does not know/);
+});
+
+test('copying the old Sheet again can never erase a workout logged in the new app', () => {
+  assert.equal(missingWorkouts(['a', 'b'], ['a', 'b', 'c']), 0);
+  assert.equal(missingWorkouts(['a', 'b', 'new'], ['a', 'b']), 1);
 });

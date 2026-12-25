@@ -1,6 +1,6 @@
 # Phoenix: product rules and architecture
 
-Phoenix is a single-user, mobile-first training logger built with Google Apps Script HTML Service and Google Sheets. It uses an ordered rotation of stable workout IDs instead of weekdays and opens directly on the next session.
+Phoenix is a single-user, mobile-first training logger that runs on Cloudflare ([how](CLOUD.md)). It was built for Google Apps Script and Google Sheets, and still uses that code. It uses an ordered rotation of stable workout IDs instead of weekdays and opens directly on the next session.
 
 ## Product scope
 
@@ -29,9 +29,9 @@ Phoenix is a single-user, mobile-first training logger built with Google Apps Sc
 
 ## Architecture
 
-The app is deliberately dependency-free at runtime. `Client.html` keeps the responsive session store and a serialized localStorage mutation queue. Ordinary edits use `applyMutations()` with operation IDs and entity versions; draft checkpoints return compact patches. Settings/program edits refresh the canonical bootstrap after acknowledgement. Google Apps Script memory is not assumed to survive between calls. `Storage.gs` creates a request-local read context, writes only touched rows, and protects batches with a script lock. Google Sheets remains the durable source of record. `Domain.gs` contains the pure prescription and progression rules. Target edits merge into matching unlogged active sets. Logged targets and completed history are preserved.
+The app is deliberately dependency-free at runtime. `Client.html` keeps the responsive session store and a serialized localStorage mutation queue. Ordinary edits use `applyMutations()` with operation IDs and entity versions; draft checkpoints return compact patches. Settings/program edits refresh the canonical bootstrap after acknowledgement. The D1 database is the durable source of record; each device keeps a copy so the app opens at once. `Domain.gs` contains the pure prescription and progression rules. Target edits merge into matching unlogged active sets. Logged targets and completed history are preserved.
 
-Sheet tabs are created and owned by Phoenix. Do not rename columns. The visible Google Sheet remains the accessible backup.
+Tables keep the names and columns of the old Sheet tabs.
 
 ## Safety boundary
 

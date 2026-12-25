@@ -1,11 +1,12 @@
 // Phoenix on Cloudflare. Full explanation: docs/CLOUD.md
 //   npm run cloud -- build     put the page and server together in .cloud/
 //   npm run cloud -- dev       run it here with sample data, at http://localhost:8788
-//   npm run cloud -- deploy    build, test, publish and check the address answers
+//   npm run cloud -- deploy    the only way to release: test, publish, check the address, push main
+//   npm run cloud -- status    is it online, and does the page match this repo?
 //   npm run cloud -- link      make a one-time setup link for a new device
 //   npm run cloud -- import f  fill the online data from an Excel copy of the Phoenix Sheet, then verify
 //   npm run cloud -- verify f  compare the online data with that copy and with the live Google app
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,7 +95,15 @@ async function prepareTables(id, db) {
 }
 
 async function deploy() {
-  if (!process.argv.includes('--untested') && spawnSync(process.execPath, ['--test', 'tests/cloud.test.mjs'], { cwd: root, stdio: 'inherit' }).status) stop('Tests failed. Nothing was published.');
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  if (git('branch', '--show-current') !== 'main' || git('status', '--porcelain')) stop('Commit your changes on main first, so what is online always matches a commit.');
+  git('fetch', '--quiet', 'origin', 'main');
+  if (git('rev-list', '--count', 'HEAD..origin/main') !== '0') stop('GitHub main has newer commits. Run: git pull --ff-only origin main');
+  const run = args => new Promise(done => execFile(process.execPath, args, { cwd: root, maxBuffer: 64e6, timeout: 300_000 }, (error, text, errors) => done(error && `${text}\n${errors}`.slice(-3000))));
+  const tests = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).map(name => `tests/${name}`);
+  const failed = await run(['--test', ...tests]) || await run(['tools/cloud-check.mjs']);
+  if (failed) stop(`Tests failed. Nothing was published.\n${failed}`);
+  say('All tests pass.');
   const version = build(), id = account();
   const db = database(id) || api(`/accounts/${id}/d1/database`, 'POST', { name: DATABASE, primary_location_hint: 'apac' }).uuid;
   await prepareTables(id, db);
@@ -105,17 +114,25 @@ async function deploy() {
   if (isNew || !wrangler(['secret', 'list', '--config', file], { env }).includes('SESSION_KEY')) wrangler(['secret', 'put', 'SESSION_KEY', '--config', file], { env, input: crypto.randomBytes(48).toString('base64') });
   const url = address(id);
   for (let attempt = 0; ; attempt++) {
-    const page = await fetchText(`${url}/sw.js`), closed = await fetchText(`${url}/api/call/bootstrapApp`, { method: 'POST', headers: { origin: url } });
+    const page = fetchText(`${url}/sw.js`), closed = fetchText(`${url}/api/call/bootstrapApp`, { method: 'POST', headers: { origin: url } });
     if (page.text.includes(`phoenix-${version}`) && closed.status === 401) break;
     if (attempt === 20) stop(`The new version is not answering as expected (page ${page.status}, sign-in ${closed.status}).`);
     await new Promise(done => setTimeout(done, 3000));
   }
   say(`Published at ${url}`);
   say('A visitor without a passkey gets no data.');
+  git('push', '--quiet', 'origin', 'main');
+  say('Pushed to main.');
 }
-async function fetchText(url, options = {}) {
+function fetchText(url, options = {}) {
   const args = ['-sS', '-m', '20', '-w', '\n%{http_code}', '-X', options.method || 'GET', ...Object.entries(options.headers || {}).flatMap(([k, v]) => ['-H', `${k}: ${v}`]), url];
   try { const text = execFileSync('curl', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); const at = text.lastIndexOf('\n'); return { text: text.slice(0, at), status: Number(text.slice(at + 1)) }; } catch { return { text: '', status: 0 }; }
+}
+
+function status() {
+  const version = build(), url = address(account()), online = fetchText(`${url}/sw.js`).text.match(/phoenix-(\w+)/)?.[1] || stop('Phoenix is not answering.');
+  say(`Phoenix is online at ${url}`);
+  say(online === version ? 'The page online matches this repo.' : 'The page online differs from this repo: something is not published yet.');
 }
 
 async function link() {
@@ -131,10 +148,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     if (command === 'build') { build(); say('Built in .cloud/'); }
     else if (command === 'deploy') await deploy();
+    else if (command === 'status') status();
     else if (command === 'link') await link();
     else if (command === 'dev') await (await import('./cloud-dev.mjs')).dev();
     else if (command === 'import') await (await import('./cloud-import.mjs')).importSheet(process.argv[3], kit);
     else if (command === 'verify') await (await import('./cloud-import.mjs')).verify(process.argv[3], kit);
-    else stop('Use build, dev, deploy, link, import or verify.');
+    else stop('Use build, dev, status, deploy, link, import or verify.');
   } catch (error) { console.error(`STOPPED: ${String(error.stderr || error.message).slice(-1500)}`); process.exitCode = 1; }
 }

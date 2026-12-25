@@ -6,8 +6,9 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 
 ## Now
 
-- Phoenix is live and working. Version number and date: `live.json`. Whether the phone matches this repo: `npm run live`.
-- **The faster Cloudflare version is online as a test copy**, with his data copied and verified on 25 December 2026. He has not switched. The Google app is still the real one, and workouts logged in one do not reach the other. How it works and how to switch: [CLOUD.md](CLOUD.md).
+- **Phoenix runs on Cloudflare.** He tried it on 25 December 2026, said it all works, and switched. Is it online and up to date: `npm run cloud -- status`. How it works: [CLOUD.md](CLOUD.md).
+- The old Google app and its Sheet are frozen as a fallback. On switching day both held the same 30 finished workouts, sets, weights and targets.
+- No work is in progress.
 
 ## Last done
 
@@ -32,16 +33,14 @@ Do not reopen these unless he does.
 
 ## Next
 
-- He tries the test copy on his phone and laptop. If he needs a new setup link: `npm run cloud -- link`.
-- When he says switch, follow [Switching over](CLOUD.md#switching-over-when-he-says-so).
+- Ask him about an automatic backup outside Cloudflare, for example a weekly file in his Google Drive. Cloudflare's own undo covers 7 days.
 
 ## Not tested
 
-- The Cloudflare version on his own phone and laptop, with his real fingerprint sign-in, and its speed from Pakistan.
-- Saving a set on the live app since the restyle. Checks on the live app are read-only on purpose. Locally, the same workout through the old and new versions saved identical sets, weights and targets.
-- The restyle on his physical phone, and real gym signal.
-- `npm run ship` looks at the live app at phone size only. PC size is covered by the local browser check, and was looked at once on the live app after the restyle.
+- A whole real workout in the gym on the new app. He started and discarded one on his phone. A full workout, lost signal and two devices pass in the browser check.
+- Starting a new session needs signal. Opening the app, logging sets and finishing do not; finishing is saved when signal returns.
+- Restoring the database with Cloudflare's undo.
 
 ## To go back
 
-`npm run rollback -- 16` restores the look from before the restyle. The data is not affected.
+He opens the old Google app: it holds everything up to 25 December 2026. Workouts logged since then are only in the new one.

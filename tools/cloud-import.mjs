@@ -25,6 +25,8 @@ export function readSheet(file, tables) {
   }));
 }
 
+export const missingWorkouts = (online, copy) => { const kept = new Set(copy.map(String)); return online.filter(id => !kept.has(String(id))).length; };
+
 const literal = value => (typeof value === 'number' ? String(value) : `'${String(value).replaceAll("'", "''")}'`);
 
 export async function importSheet(file, { account, database, query, wrangler, config, prepareTables, build, say, stop }) {
@@ -33,6 +35,8 @@ export async function importSheet(file, { account, database, query, wrangler, co
   const id = account(), db = database(id) || stop('Deploy first.'), tables = await prepareTables(id, db), rows = readSheet(file, tables);
   const [{ results: [state] }] = query(id, db, "SELECT (SELECT COUNT(*) FROM Sessions) AS sessions, seq, log FROM _state");
   if (state.sessions && !process.argv.includes('--replace')) stop('The online database already has data. Add --replace only if nothing was logged there that must be kept.');
+  const lost = missingWorkouts(query(id, db, 'SELECT id FROM Sessions')[0].results.map(row => row.id), rows.Sessions.map(row => row[tables.Sessions.indexOf('id')]));
+  if (lost) stop(`${lost} workout${lost === 1 ? '' : 's'} logged in the new app would be erased. Nothing was changed.`);
   const sql = [];
   for (const [name, list] of Object.entries(rows)) {
     sql.push(`DELETE FROM ${name};`);

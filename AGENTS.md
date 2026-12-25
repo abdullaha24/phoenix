@@ -1,12 +1,11 @@
 # Phoenix: rules for agents
 
-Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on a phone mid-workout). He is the only user. He gives the command; you build, test, release and push without asking him to do any step.
+Phoenix is Abdullah's own gym logger (Cloudflare Workers + D1, used on a phone mid-workout). He is the only user. He gives the command; you build, test, release and push without asking him to do any step.
 
 ## Start of a session
 
-1. Work on `main`: `git fetch origin main && git switch main && git merge --ff-only origin/main`. No feature branches or pull requests unless he asks. `npm run ship` releases from `main` only.
-2. The start hook installs the tools and restores the Google login. If it says NOT restored, or `npm run live` says the login is missing, attach the private repo named in the `GOOGLE_LOGIN_REPO` environment variable with `add_repo` (read), then run `.claude/hooks/session-start.sh` again. Never ask him to sign in.
-3. Run `npm run live`. [Status](docs/STATUS.md) is the handover from the last session and is already loaded with this file; if it is not in your context, read it first. Then read only what the task needs:
+1. Work on `main`: `git fetch origin main && git switch main && git merge --ff-only origin/main`. No feature branches or pull requests unless he asks. Releases are made from `main` only.
+2. Run `npm run cloud -- status`. [Status](docs/STATUS.md) is the handover from the last session and is already loaded with this file; if it is not in your context, read it first. Then read only what the task needs:
 
 | Task | Read |
 |---|---|
@@ -14,18 +13,18 @@ Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on
 | Behaviour or saving | [Product rules](docs/PRODUCT.md) |
 | Look and layout | Design below, then [DESIGN.md](DESIGN.md) |
 | Training content | [Research](docs/RESEARCH.md), [training plan](docs/fitness-plan-and-progression.html) |
-| Releasing, undoing, login trouble | [Releasing](docs/RELEASE.md) |
-| The Cloudflare version | [Cloud](docs/CLOUD.md), [why](docs/BACKEND-MOVE.md) |
+| Server, database, sign-in, releasing, undoing | [Cloud](docs/CLOUD.md), [why Cloudflare](docs/BACKEND-MOVE.md) |
+| The old Google app, kept as a fallback | [Old releases](docs/RELEASE.md) |
 
 `archive/` is history. Never take current facts from it.
 
 ## From request to live
 
-1. Read the code involved. Check Apps Script, browser or training-science facts against current sources; do not rely on memory.
-2. Make the change in `src/`, with a test in `tests/` that fails without it.
+1. Read the code involved. Check Cloudflare, browser or training-science facts against current sources; do not rely on memory.
+2. Make the change in `src/` or `cloud/`, with a test in `tests/` that fails without it.
 3. Run `npm run check`. Look at the changed screen yourself in dark and light: the check saves each main screen to `.artifacts/browser-check/` as `<screen>-390-dark.png`, and the same for `light` and `1440`.
-4. Commit, then `npm run ship -- "what changed, in plain words"`. It tests again, tries the new code on Google against the real data, releases, verifies, and pushes `main`. If anything fails it puts the old version back.
-5. Open the changed screen's screenshot in `.artifacts/live/`. Then hand over, as below.
+4. Commit, then `npm run cloud -- deploy`. It tests again, publishes, checks the address answers and strangers get nothing, and pushes `main`.
+5. Then hand over, as below. A new version shows the second time he opens the app: tell him.
 
 A request to change the app includes permission to ship it. Changes to docs, tests or tools need only a commit and push. If he says not to release, stop after step 3 and push.
 
@@ -40,18 +39,18 @@ The next session knows only what is on `main`. After each finished piece of work
 ## Never
 
 - Never put a login, token, key, personal health detail or live-app screenshot in this repo. **It is public.** Do not name the private repo that holds the login.
-- Never change, delete or add rows in the live Sheet, and never run `setupProject()` on it, unless he asks for exactly that. Never test with writes on the live app.
-- Never release any other way (`clasp push`, `clasp deploy`, the editor). `npm run ship` is what keeps the address, owner-only access and data safe.
-- Never change the deployment ID or widen access beyond "Only myself". Either would break or expose his app.
-- Never `import --replace` on Cloudflare once he has logged real workouts there. It overwrites them.
+- Never change or delete rows in the online database by hand, and never test with writes on the live app. His data is only there and on his devices.
+- Never erase his workouts by copying the old Sheet in again. `import` refuses; do not work around it.
+- Never touch the old Google app or its Sheet: no release, no edits, no deletion. They are the fallback from the day he switched.
+- Never open data to anyone without a passkey. Give a setup link only to him.
 - Never skip or weaken a test to get a release out.
 
 ## Code rules
 
-- Fast first: read each Sheet tab once per request, write only changed rows, keep work in memory. No new runtime dependencies.
+- Fast first: read only the rows a request needs, once, and write only changed rows. Cloudflare's free plan allows 10 ms of processing per request. No new runtime dependencies.
 - Logged sets and finished workouts are history. No change may alter or lose them.
 - Every save goes through the queued `applyMutations()` path, with operation IDs and versions, so gym signal drops lose nothing.
-- Renaming or reordering Sheet columns, or changing seeds or migrations, lives in `Setup.gs` and `Config.gs`. Those releases need a fresh Sheet copy ([how](docs/RELEASE.md#changes-to-the-sheet)). Migrations must be safe to run twice.
+- Tables and columns are listed in `src/Config.gs`. The online database does not change by itself when that list changes: write and test the migration first, and make it safe to run twice.
 - Errors must say what happened and what to do next, in plain English.
 - Keep it simple. This is a one-person app: no abstractions, settings or features he did not ask for.
 
