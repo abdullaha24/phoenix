@@ -4,9 +4,19 @@ Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on
 
 ## Start of a session
 
-1. Work on `main`: `git fetch origin main && git switch main && git merge --ff-only origin/main`. No feature branches or pull requests unless he asks.
+1. Work on `main`: `git fetch origin main && git switch main && git merge --ff-only origin/main`. No feature branches or pull requests unless he asks. `npm run ship` releases from `main` only.
 2. The start hook installs the tools and restores the Google login. If it says NOT restored, or `npm run live` says the login is missing, attach the private repo named in the `GOOGLE_LOGIN_REPO` environment variable with `add_repo` (read), then run `.claude/hooks/session-start.sh` again. Never ask him to sign in.
-3. Run `npm run live`. Read [status](docs/STATUS.md), then only the docs the task needs: [product rules](docs/PRODUCT.md), [releasing](docs/RELEASE.md), [DESIGN.md](DESIGN.md).
+3. Run `npm run live`. [Status](docs/STATUS.md) is the handover from the last session and is already loaded with this file; if it is not in your context, read it first. Then read only what the task needs:
+
+| Task | Read |
+|---|---|
+| Any code change | [Code map](docs/CODEMAP.md) |
+| Behaviour or saving | [Product rules](docs/PRODUCT.md) |
+| Look and layout | Design below, then [DESIGN.md](DESIGN.md) |
+| Training content | [Research](docs/RESEARCH.md), [training plan](docs/fitness-plan-and-progression.html) |
+| Releasing, undoing, login trouble | [Releasing](docs/RELEASE.md) |
+
+`archive/` is history. Never take current facts from it.
 
 ## From request to live
 
@@ -14,9 +24,17 @@ Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on
 2. Make the change in `src/`, with a test in `tests/` that fails without it.
 3. Run `npm run check`. Look at the changed screen yourself at 390 px wide, in dark and light.
 4. Commit, then `npm run ship -- "what changed, in plain words"`. It tests again, tries the new code on Google against the real data, releases, verifies, and pushes `main`. If anything fails it puts the old version back.
-5. Open the changed screen's screenshot in `.artifacts/live/`. Update `docs/STATUS.md`, commit and push.
+5. Open the changed screen's screenshot in `.artifacts/live/`. Then hand over, as below.
 
 A request to change the app includes permission to ship it. Changes to docs, tests or tools need only a commit and push. If he says not to release, stop after step 3 and push.
+
+## Handing over
+
+The next session knows only what is on `main`. After each finished piece of work, and before you stop mid-task:
+
+1. Rewrite `docs/STATUS.md`: what is live, what was done, his decisions, what is next, what was not tested. If work is unfinished, say exactly where it stopped and the next step.
+2. Put lasting facts in their one home and link to them: rules here, behaviour in `PRODUCT.md`, code locations and traps in `CODEMAP.md`.
+3. Write only what you checked. Commit and push `main`.
 
 ## Never
 
@@ -44,6 +62,8 @@ It should feel like Apple made it: calm, obvious, thumb-friendly, no clutter. 44
 Act as an experienced strength coach. Base programme changes on current sports science with links, note them in `docs/RESEARCH.md`, and follow the safety boundary in `docs/PRODUCT.md`. His selected sets, reps and loads always win over the algorithm.
 
 ## Talking to Abdullah
+
+For a big visual change he likes to be interviewed first: one question at a time in pop-ups, with pictures and your recommendation, then a final plan to approve.
 
 Short, plain English: what changed, whether it is live and checked, and anything he must decide. Say plainly when something failed or was not tested. Do not guess.
 
