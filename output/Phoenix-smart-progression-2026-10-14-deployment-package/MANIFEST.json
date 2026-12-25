@@ -1,0 +1,18 @@
+{
+  "release": "2026-10-14",
+  "appsScriptVersion": 15,
+  "behaviorVersion": "flexible-1",
+  "runtimeSha256": {
+    "App.gs": "615215af17abc6a092047cb49d1ce8ccebb1015a389ac60d7eb86cc44dc8ae1a",
+    "Config.gs": "019229fe8a61bf1ca4adb226e2beaf344039a5f745e6e2f9e7930f997e7db759",
+    "Domain.gs": "01c8a90735da28614f8ee13072bc0d642937b47fa7f3069546b35c0499c57533",
+    "Setup.gs": "2163ca9da8c96edb5f5247585c15c513ba8b237455fdd425dfb44834b3e774f3",
+    "Storage.gs": "226fb9189239b8ec80bfd50e549320b6ec783186cded95eac6c612d23294bdd2",
+    "Index.html": "86515489f159181a65dfbbcd6aa1ba7b142d4b4e4ad703b8b3a95d393309fdfc",
+    "Styles.html": "bd6ce3fd64d75d089ae9a811ea5726cb035094f819b511f947f75e4e813fd493",
+    "Client.html": "c085c0c9b3d5255476504f07ed36263643a25e73b34c08a34d22d6de10ba0cdc",
+    "appsscript.json": "efe509947ff02abe4a066f82540420dbf88359be79493ffdfdedd0a36da9e627"
+  },
+  "localChecks": 142,
+  "nativeChecks": 19
+}

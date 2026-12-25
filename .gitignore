@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+
+# Personal health details, kept off the public repo
+about-me/
+
+# Local tool captures (may show live app data)
+.playwright-cli/
+.gstack/
+
+# Apps Script project link
+.clasp.json

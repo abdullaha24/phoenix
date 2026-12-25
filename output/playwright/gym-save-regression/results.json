@@ -1,0 +1,22 @@
+[
+  {
+    "width": 1280,
+    "createCancel": "passed",
+    "emptyValidation": "passed",
+    "saveReloadRenameRetry": "passed",
+    "newSession": "passed"
+  },
+  {
+    "width": 390,
+    "createCancel": "passed",
+    "emptyValidation": "passed",
+    "saveReloadRenameRetry": "passed",
+    "newSession": "passed"
+  },
+  {
+    "partialFinishReview": "passed",
+    "keepLogging": "passed",
+    "intentionalEarlyFinish": "passed",
+    "trendContext": "passed"
+  }
+]
