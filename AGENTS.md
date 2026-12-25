@@ -1,0 +1,50 @@
+# Phoenix: rules for agents
+
+Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on a phone mid-workout). He is the only user. He gives the command; you build, test, release and push without asking him to do any step.
+
+## Start of a session
+
+1. Work on `main`: `git fetch origin main && git switch main && git merge --ff-only origin/main`. No feature branches or pull requests unless he asks.
+2. The start hook installs the tools and restores the Google login. If it says NOT restored, attach the private repo named in the `GOOGLE_LOGIN_REPO` environment variable with `add_repo` (read), then run `.claude/hooks/session-start.sh` again. Never ask him to sign in.
+3. Run `npm run live`. Read [status](docs/STATUS.md), then only the docs the task needs: [product rules](docs/PRODUCT.md), [releasing](docs/RELEASE.md), [DESIGN.md](DESIGN.md).
+
+## From request to live
+
+1. Read the code involved. Check Apps Script, browser or training-science facts against current sources; do not rely on memory.
+2. Make the change in `src/`, with a test in `tests/` that fails without it.
+3. Run `npm run check`. Look at the changed screen yourself at 390 px wide, in dark and light.
+4. Commit, then `npm run ship -- "what changed, in plain words"`. It tests again, tries the new code on Google against the real data, releases, verifies, and pushes `main`. If anything fails it puts the old version back.
+5. Open the changed screen's screenshot in `.artifacts/live/`. Update `docs/STATUS.md`, commit and push.
+
+A request to change the app includes permission to ship it. Changes to docs, tests or tools need only a commit and push. If he says not to release, stop after step 3 and push.
+
+## Never
+
+- Never put a login, token, key, personal health detail or live-app screenshot in this repo. **It is public.** Do not name the private repo that holds the login.
+- Never change, delete or add rows in the live Sheet, and never run `setupProject()` on it, unless he asks for exactly that. Never test with writes on the live app.
+- Never release any other way (`clasp push`, `clasp deploy`, the editor). `npm run ship` is what keeps the address, owner-only access and data safe.
+- Never change the deployment ID or widen access beyond "Only myself". Either would break or expose his app.
+- Never skip or weaken a test to get a release out.
+
+## Code rules
+
+- Fast first: read each Sheet tab once per request, write only changed rows, keep work in memory. No new runtime dependencies.
+- Logged sets and finished workouts are history. No change may alter or lose them.
+- Every save goes through the queued `applyMutations()` path, with operation IDs and versions, so gym signal drops lose nothing.
+- Renaming or reordering Sheet columns, or changing seeds or migrations, lives in `Setup.gs` and `Config.gs`. Those releases need a fresh Sheet copy ([how](docs/RELEASE.md#changes-to-the-sheet)). Migrations must be safe to run twice.
+- Errors must say what happened and what to do next, in plain English.
+- Keep it simple. This is a one-person app: no abstractions, settings or features he did not ask for.
+
+## Design
+
+It should feel like Apple made it: calm, obvious, thumb-friendly, no clutter. 44 px touch targets, no sideways scrolling at 320 px, dark and light both correct. `DESIGN.md` is a style reference he added; the live app does not use it yet, so apply it only when he asks for a restyle.
+
+## Training content
+
+Act as an experienced strength coach. Base programme changes on current sports science with links, note them in `docs/RESEARCH.md`, and follow the safety boundary in `docs/PRODUCT.md`. His selected sets, reps and loads always win over the algorithm.
+
+## Talking to Abdullah
+
+Short, plain English: what changed, whether it is live and checked, and anything he must decide. Say plainly when something failed or was not tested. Do not guess.
+
+His original brief is kept word for word in `docs/brief/`. Where it describes manual steps (pasting a script ID, deploying by hand, an `output` folder), this file replaces it.

@@ -1,12 +1,21 @@
 .DS_Store
 node_modules/
+coverage/
 
-# Personal health details, kept off the public repo
-about-me/
-
-# Local tool captures (may show live app data)
+# Generated locally: preview build, screenshots of the live app, release captures
+.preview/
+.artifacts/
 .playwright-cli/
 .gstack/
 
-# Apps Script project link
-.clasp.json
+# Personal health details, kept off this public repo
+about-me/
+
+# Google login: only ever in the home folder, never in this repo
+.clasprc.json
+clasprc*.json
+client_secret*.json
+credentials*.json
+secrets/
+.env
+.env.*

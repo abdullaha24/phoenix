@@ -1,0 +1,24 @@
+{
+  "name": "phoenix",
+  "private": true,
+  "version": "3.0.0",
+  "description": "Phoenix training logger (Google Apps Script web app): tests, preview and release tooling",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tools/browser-check.mjs",
+    "check": "npm test && npm run test:browser",
+    "preview": "node tools/preview-server.mjs",
+    "preview:build": "PHOENIX_BUILD_ONLY=1 node tools/preview-server.mjs",
+    "live": "node tools/release.mjs status",
+    "live:check": "node tools/release.mjs check",
+    "ship": "node tools/release.mjs ship",
+    "rollback": "node tools/release.mjs rollback",
+    "clasp": "clasp"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@google/clasp": "3.4.1"
+  }
+}

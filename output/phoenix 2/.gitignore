@@ -1,5 +1,0 @@
-node_modules/
-.preview/
-.playwright-cli/
-.DS_Store
-coverage/
