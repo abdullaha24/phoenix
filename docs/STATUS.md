@@ -6,17 +6,22 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 
 ## Now
 
-- **Phoenix runs on Cloudflare.** He tried it on 25 December 2026, said it all works, and switched. Is it online and up to date: `npm run cloud -- status`. How it works: [CLOUD.md](CLOUD.md).
-- The old Google app and its Sheet are frozen as a fallback. On switching day both held the same 30 finished workouts, sets, weights and targets.
+- **Phoenix runs on Cloudflare.** Is it online and up to date: `npm run cloud -- status`. How it works: [CLOUD.md](CLOUD.md).
+- **The streamlined version is live** (released 25 December 2026). Abdullah has not yet used it on his phone: ask how it felt before changing more.
+- The old Google app and its Sheet are frozen as a fallback.
 - No work is in progress.
 
 ## Last done
 
-- **ADHD reply rules, 25 December 2026.** The [i-have-adhd skill](../.claude/skills/i-have-adhd/SKILL.md) is copied from `ayghri/i-have-adhd` (commit `658a9d0`, MIT) and loads in every session through `CLAUDE.md`. Checked in a fresh session.
-- **Cloudflare version, 25 December 2026.** Same screens and training rules, new database, passkey sign-in, opens from a copy on the device. [Measurements](BACKEND-MOVE.md#result).
-- **Restyle, 25 December 2026.** Every screen redesigned from `DESIGN.md` for phone, laptop and PC, in day and night. Visual only. Abdullah saw it live and said it looks fine.
-- **Repo and releases, 25 December 2026.** App code moved to `src/`; `npm run ship` tests, releases, verifies and pushes in one command.
-- **Smart progression, 14 October 2026.** The current training behaviour ([report](../archive/reports/PHOENIX_SMART_PROGRESSION_2026-10-14.md)).
+- **Streamlining, 25 December 2026.** He used the app, was interviewed, and approved every part below. Behaviour is in [PRODUCT.md](PRODUCT.md).
+  - Set row: weight, minus, reps, plus, Log. A hit is 1 tap, one rep short is 2, no keyboard. Tap the weight to change it; the change carries to later unlogged sets.
+  - Reps left is gone from the workout. One switch per exercise, "Too hard, keep this weight next time", uses the existing hold rule. `src/Domain.gs` did not change.
+  - The rest timer starts when a set is logged. One slim bar with −15 and +15; tap the time to pause. The bottom menu hides during a workout.
+  - Exercise card: name and one line. Menu: Replace exercise, Change targets, Report pain.
+  - One Finish button, one sheet, then a summary of what was done and what changes next time. Cardio is an optional line on that sheet. Nothing logged asks "Skip this day?".
+  - Plan is the only place to edit workouts, exercises and weights. Settings holds gym equipment and restarting an exercise paused after pain.
+  - Fixed on the way: Delete session and Restore in Progress did nothing; a false "Discard unsaved workout changes?" question; Today said "Start session" during a workout.
+- **Cloudflare version, restyle, ADHD reply rules, 25 December 2026.** See Git history and [BACKEND-MOVE.md](BACKEND-MOVE.md#result).
 
 ## Decisions he made
 
@@ -26,21 +31,29 @@ Do not reopen these unless he does.
 |---|---|
 | New backend | Cloudflare, and it must stay free |
 | Night mode | Ink black, not forest green |
-| Headlines and big numbers | Inter semibold (600). He chose this over the weight 900 that `DESIGN.md` asks for |
+| Headlines and big numbers | Inter semibold (600), not the weight 900 in `DESIGN.md` |
 | Laptop and PC | Sidebar left, sets in the middle, timer and Finish on the right |
 | Long explanations | Folded behind a small line. Safety and consequence notes always visible |
 | Motion | Quick and subtle |
+| Logging a missed set | Minus and plus on every set row. He chose this over a number strip |
+| Reps left | Replaced by one "Too hard" switch per exercise |
+| Rest timer | Starts by itself, slim bar, bottom menu hidden during a workout |
+| Building big changes | He asked for an Opus 5.6 agent to do the building, reviewed before release |
 
 ## Next
 
+- Ask how the new logging felt in the gym, then fix what he hit.
 - Ask him about an automatic backup outside Cloudflare, for example a weekly file in his Google Drive. Cloudflare's own undo covers 7 days.
 
 ## Not tested
 
-- A whole real workout in the gym on the new app. He started and discarded one on his phone. A full workout, lost signal and two devices pass in the browser check.
-- Starting a new session needs signal. Opening the app, logging sets and finishing do not; finishing is saved when signal returns.
+- The new version on a real phone, with a real on-screen keyboard, in a real workout. It passed the browser check at five widths in both themes, and was looked at by eye at 320, 350, 360, 390 and 1440 px.
+- The live screens after this release: opening them needs his passkey. `status` confirmed the page online matches the repo.
+- Cloudflare's 10 ms limit for the new finish summary. It is a small calculation per exercise with no extra reads, but it was not measured on the live server.
+- Delete session and Restore are covered only by a unit test with a stand-in server.
+- Starting a new session needs signal. Opening the app, logging sets and finishing do not.
 - Restoring the database with Cloudflare's undo.
 
 ## To go back
 
-He opens the old Google app: it holds everything up to 25 December 2026. Workouts logged since then are only in the new one.
+A bad release: `git revert` the streamlining commits, then `npm run cloud -- deploy`. His data is not changed by this release. The old Google app holds everything up to 25 December 2026 only.
