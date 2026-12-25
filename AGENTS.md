@@ -5,7 +5,7 @@ Phoenix is Abdullah's own gym logger (Google Apps Script + Google Sheet, used on
 ## Start of a session
 
 1. Work on `main`: `git fetch origin main && git switch main && git merge --ff-only origin/main`. No feature branches or pull requests unless he asks.
-2. The start hook installs the tools and restores the Google login. If it says NOT restored, attach the private repo named in the `GOOGLE_LOGIN_REPO` environment variable with `add_repo` (read), then run `.claude/hooks/session-start.sh` again. Never ask him to sign in.
+2. The start hook installs the tools and restores the Google login. If it says NOT restored, or `npm run live` says the login is missing, attach the private repo named in the `GOOGLE_LOGIN_REPO` environment variable with `add_repo` (read), then run `.claude/hooks/session-start.sh` again. Never ask him to sign in.
 3. Run `npm run live`. Read [status](docs/STATUS.md), then only the docs the task needs: [product rules](docs/PRODUCT.md), [releasing](docs/RELEASE.md), [DESIGN.md](DESIGN.md).
 
 ## From request to live

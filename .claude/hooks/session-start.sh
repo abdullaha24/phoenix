@@ -13,7 +13,7 @@ if ! sha256sum --check --status "$stamp" 2>/dev/null; then
     sha256sum package.json package-lock.json > "$stamp"
     echo "phoenix: tools ready"
   else
-    echo "phoenix: npm ci FAILED, run it by hand" >&2
+    echo "phoenix: npm ci FAILED, run it by hand"
   fi
 fi
 
@@ -35,6 +35,6 @@ if [ -s "$HOME/.clasprc.json" ]; then
   chmod 600 "$HOME/.clasprc.json"
   echo "phoenix: Google login restored. Check it with: npm run live"
 else
-  echo "phoenix: Google login NOT restored. Attach the private repo named in GOOGLE_LOGIN_REPO (${GOOGLE_LOGIN_REPO:-variable not set}) with add_repo (read), then run .claude/hooks/session-start.sh again. Do not ask Abdullah to sign in." >&2
+  echo "phoenix: Google login NOT restored. Attach the private repo named in GOOGLE_LOGIN_REPO (${GOOGLE_LOGIN_REPO:-variable not set}) with add_repo (read), then run .claude/hooks/session-start.sh again. Do not ask Abdullah to sign in."
 fi
 exit 0

@@ -29,17 +29,21 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const execUrl = () => `https://script.google.com/macros/s/${live.deploymentId}/exec`;
 const clientOf = files => files.find(file => file.name === 'Client').source;
 
+function phoneState(deployment) {
+  const { access, executeAs } = deployment.entryPoints.find(entry => entry.entryPointType === 'WEB_APP').webApp.entryPointConfig;
+  return { version: deployment.deploymentConfig.versionNumber, access, executeAs };
+}
+
 async function deploymentState() {
   const all = await google.deployments();
   const phone = all.find(item => item.deploymentId === live.deploymentId) || stop('The Phoenix deployment no longer exists.');
   const test = all.find(item => !item.deploymentConfig.versionNumber) || stop('The Apps Script test deployment is missing.');
-  const { access, executeAs } = phone.entryPoints.find(entry => entry.entryPointType === 'WEB_APP').webApp.entryPointConfig;
-  return { version: phone.deploymentConfig.versionNumber, access, executeAs, devUrl: `https://script.google.com/macros/s/${test.deploymentId}/dev` };
+  return { ...phoneState(phone), devUrl: `https://script.google.com/macros/s/${test.deploymentId}/dev` };
 }
-// Google can list the old version for a few seconds after a release, so re-read before believing a mismatch.
+// Google can list the old version for up to a minute after a release, so re-read before believing a mismatch.
 async function settledState() {
   let state = await deploymentState();
-  for (let attempt = 0; state.version !== live.version && attempt < 5; attempt++) { await wait(4000); state = await deploymentState(); }
+  for (let attempt = 0; state.version !== live.version && attempt < 15; attempt++) { await wait(4000); state = await deploymentState(); }
   return state;
 }
 const isOwnerOnly = state => state.access === OWNER_ONLY.access && state.executeAs === OWNER_ONLY.executeAs;
@@ -68,14 +72,23 @@ async function putHead(files) {
   if (sourceHash(await google.content()) !== sourceHash(files)) stop('Google did not store the uploaded files exactly.');
 }
 
+// Google's reply to the change is accurate, but later reads can flip between old and new
+// for a minute. Require three matching reads in a row before going on.
 async function pointPhone(version, description) {
-  await google.pointDeployment(live.deploymentId, version, description);
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const state = await deploymentState();
-    if (state.version === version) return isOwnerOnly(state) ? state : stop(`Access is no longer owner-only (${state.access} / ${state.executeAs}).`);
+  const reply = await google.pointDeployment(live.deploymentId, version, description);
+  const state = phoneState(reply);
+  if (state.version !== version) stop(`Google did not accept version ${version}.`);
+  if (!isOwnerOnly(state)) stop(`Access is no longer owner-only (${state.access} / ${state.executeAs}).`);
+  for (let matches = 0, attempt = 0; matches < 3; attempt++) {
+    if (attempt === 40) stop(`Google still lists another version than ${version} after two minutes.`);
     await wait(3000);
+    matches = (await deploymentState()).version === version ? matches + 1 : 0;
   }
-  stop(`The deployment did not move to version ${version}.`);
+}
+
+// One retry, because Google can serve the previous page for a few seconds after a release.
+async function lookLive(files) {
+  try { return await look(execUrl(), files, 'live'); } catch { await wait(20_000); return look(execUrl(), files, 'live'); }
 }
 
 function recordAndPush(record) {
@@ -146,7 +159,7 @@ async function ship(description, options) {
     if (sourceHash(await google.content(versionNumber)) !== sourceHash(local)) stop('The saved version is not identical to src/.');
     phoneMoved = true;
     await pointPhone(versionNumber, description);
-    compare(before, await look(execUrl(), local, 'live'));
+    compare(before, await lookLive(local));
     say(`Version ${versionNumber} is live and checked at the same address, still owner-only.`);
     recordAndPush({ version: versionNumber, previousVersion: state.version, description, releasedAt: new Date().toISOString(), sourceSha256: sourceHash(local) });
   } catch (error) {
@@ -171,7 +184,7 @@ async function rollback(target) {
   const description = `Rolled back from version ${state.version}`;
   await putHead(files);
   await pointPhone(version, description);
-  await look(execUrl(), files, 'live');
+  await lookLive(files);
   say(`Version ${version} is live again and checked.`);
   recordAndPush({ version, previousVersion: state.version, description, releasedAt: new Date().toISOString(), sourceSha256: sourceHash(files) });
   const pending = changedFiles(files, readSource(path.join(root, 'src')));
