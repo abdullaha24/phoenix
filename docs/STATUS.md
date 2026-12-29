@@ -7,7 +7,7 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 ## Now
 
 - **Phoenix runs on Cloudflare.** Is it online and up to date: `npm run cloud -- status`. How it works: [CLOUD.md](CLOUD.md).
-- **The streamlined version is live** (released 25 December 2026). Abdullah has not yet used it on his phone: ask how it felt before changing more.
+- **The streamlined version is live** (released 25 December 2026). He started a real workout on it on 29 December 2026: ask how it felt before changing more.
 - The old Google app and its Sheet are frozen as a fallback.
 - No work is in progress.
 
@@ -52,7 +52,7 @@ Do not reopen these unless he does.
 - The live screens after this release: opening them needs his passkey. `status` confirmed the page online matches the repo.
 - Cloudflare's 10 ms limit for the new finish summary. It is a small calculation per exercise with no extra reads, but it was not measured on the live server.
 - Delete session and Restore are covered only by a unit test with a stand-in server.
-- Whether his gym's network blocks the `workers.dev` address. If it fails there again but works on another network, that is the likely cause.
+- Why his phone could not reach Phoenix on 29 December 2026, on strong Wi-Fi. It reached it minutes later, at 13:57 UTC, and saved a start. Eight test connections inside Pakistan all reached `workers.dev`, so a general block is unlikely. Cloudflare's status page listed its Karachi and Lahore data centres as under maintenance, which can send traffic a longer way round: likely, not proven.
 
 ## To go back
 
