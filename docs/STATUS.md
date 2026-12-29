@@ -2,7 +2,7 @@
 
 The handover between sessions. It loads automatically. Rewrite it in place, keep it under 60 lines, and delete what is no longer true: Git holds the history.
 
-**Updated:** 25 December 2026
+**Updated:** 29 December 2026
 
 ## Now
 
@@ -13,6 +13,7 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 
 ## Last done
 
+- **Start without a connection, 29 December 2026.** In the gym, Start failed with "No connection to Phoenix". The server was healthy and nothing had been released since the 25th, so his phone's network could not reach it; which network, and why, is not known. Start now works from the copy on the phone and is sent later, like a logged set.
 - **Streamlining, 25 December 2026.** He used the app, was interviewed, and approved every part below. Behaviour is in [PRODUCT.md](PRODUCT.md).
   - Set row: weight, minus, reps, plus, Log. A hit is 1 tap, one rep short is 2, no keyboard. Tap the weight to change it; the change carries to later unlogged sets.
   - Reps left is gone from the workout. One switch per exercise, "Too hard, keep this weight next time", uses the existing hold rule. `src/Domain.gs` did not change.
@@ -42,6 +43,7 @@ Do not reopen these unless he does.
 ## Next
 
 - Ask how the new logging felt in the gym, then fix what he hit.
+- Found, not fixed: an abandoned session from September is still marked active in the database. `refreshSharedLoad_` takes the first active session it finds, so changing a weight in Plan during a workout may not reach that workout's remaining sets. It should use the active session id in Meta.
 - Ask him about an automatic backup outside Cloudflare, for example a weekly file in his Google Drive. Cloudflare's own undo covers 7 days.
 
 ## Not tested
@@ -50,8 +52,7 @@ Do not reopen these unless he does.
 - The live screens after this release: opening them needs his passkey. `status` confirmed the page online matches the repo.
 - Cloudflare's 10 ms limit for the new finish summary. It is a small calculation per exercise with no extra reads, but it was not measured on the live server.
 - Delete session and Restore are covered only by a unit test with a stand-in server.
-- Starting a new session needs signal. Opening the app, logging sets and finishing do not.
-- Restoring the database with Cloudflare's undo.
+- Whether his gym's network blocks the `workers.dev` address. If it fails there again but works on another network, that is the likely cause.
 
 ## To go back
 

@@ -27,6 +27,7 @@ Phoenix is a single-user, mobile-first training logger that runs on Cloudflare (
 - Cardio records only activity, minutes, and easy/moderate effort, including the recommended 8–10 minute easy finish after strength, added while finishing.
 - Progress shows strength trends and weekly cardio minutes.
 - Dark and light themes, optimistic local interaction, and persistent active-workout/mutation recovery on the current browser.
+- A whole workout, from Start to Finish, works without a connection and is sent when it returns. If another device already has a workout with logged sets, he is asked which to keep.
 - Visible Saved, Saving, Retry, and conflict states. Pending writes are serialized, idempotent, and retained through reload; reopening Phoenix is required to resume sync after the tab is closed.
 - No nutrition, body measurements, reminders, notes, plate calculator, Smith-machine work, or fixed-path resistance machines.
 

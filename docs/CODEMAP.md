@@ -26,6 +26,7 @@ Where things are and what catches people out. Search for the names; line numbers
 | The minus, plus and weight steppers | `stepReps`, `stepWeight`, `typeSetValue`, `patchSetRows` |
 | Too hard | `tooHardLabel`. It sets the hold flag on the exercise, read by `classifyExposure_` |
 | Rest timer | `startRest`, `timerMarkup`, `patchTimerUI`, `tickTimer`, `toggleTimer`. Size and look: the `.timer` rules in `src/Styles.html`, base first, then each width |
+| Starting a workout | `startSession`, `restoreLocalStart`, `discardLocalStart` in the browser, `SESSION_START` in `applyMutationOperation_` |
 | Finishing | `openFinish`, `finishStrength`, then `completeSession` on the server |
 | Summary after a workout | `openSummary`, `patchSummary`, `outcomeText`; the numbers come from `exerciseOutcome_` on the server |
 | Plan tabs | `renderRotation`, `renderWorkouts`, `renderLibrary` |

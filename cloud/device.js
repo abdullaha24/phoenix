@@ -129,4 +129,6 @@ const SignIn = {
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && App.data && !Device.opening && Date.now() - Device.checkedAt > 30_000) Device.check(); });
 window.addEventListener('DOMContentLoaded', () => { if (SignIn.code()) SignIn.show(); });
+// Unsent workouts live here until they are saved, so ask the browser not to clear them.
+navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

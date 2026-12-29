@@ -637,6 +637,7 @@ function applyMutations(payload) {
     function versionConflict(op,actual){var key=String(op.entityType||'')+'|'+String(op.entityId||'');if(initialVersions[key]===undefined)initialVersions[key]=Number(actual);actual=initialVersions[key];if(!op._recovering&&op.baseVersion!==undefined&&op.baseVersion!==null&&Number(op.baseVersion)!==Number(actual)){conflicts.push({opId:op.opId,entityType:op.entityType,entityId:op.entityId,expectedVersion:Number(op.baseVersion),actualVersion:Number(actual)});return true;}return false;}
     var pendingNew=[],newKeys={};payload.operations.forEach(function(op){assert_(op&&op.opId&&op.type,'Every mutation needs an operation id and type.','MUTATION_INVALID');if(!idempotency.some(function(row){return String(row.key)===String(op.opId);})){newKeys[op.opId]=true;pendingNew.push({key:op.opId,resultJson:json_({operation:op}),createdAt:nowIso_(),clientId:payload.clientId||'',entityType:op.entityType||'',entityId:op.entityId||'',baseVersion:op.baseVersion===undefined?'':op.baseVersion,status:'pending'});}});if(pendingNew.length){writeChangedRows_(context,PHOENIX.SHEETS.IDEMPOTENCY,pendingNew);idempotency=contextRecords_(context,PHOENIX.SHEETS.IDEMPOTENCY);}
     payload.operations.forEach(function(op){
+      if(conflicts.length)return; // nothing in this batch will be saved, and later changes may depend on the refused one
       assert_(op&&op.opId&&op.type,'Every mutation needs an operation id and type.','MUTATION_INVALID');
       var prior=idempotency.find(function(row){return String(row.key)===String(op.opId);});
       if(prior&&(prior.status==='applied'||!prior.status)){results.push(parseJson_(prior.resultJson,{opId:op.opId,changed:false,replayed:true}));return;}if(prior&&prior.status==='pending'&&!newKeys[op.opId])op._recovering=true;
@@ -694,6 +695,25 @@ function applyMutationOperation_(context,op,touch,versionConflict,audits) {
     assert_(row,'Exercise was not found.','EXERCISE_NOT_FOUND');version=Number(row.version||1);if(versionConflict(op,version))return{conflict:true};before=cleanRecord_(row);
     if(op.type==='EXERCISE_ARCHIVE'){if(row.archivedAt)return{changed:false,entityVersion:version,patch:{type:'exercise',exercise:cleanRecord_(row)}};var referenced=contextRecords_(context,PHOENIX.SHEETS.TEMPLATES).some(function(template){return !template.archivedAt&&parseJson_(template.itemsJson,[]).some(function(item){return String(item.exerciseId)===String(row.id);});});assert_(!referenced,'Replace or remove this exercise from future workouts before archiving it.','EXERCISE_IN_USE');row.active=false;row.archivedAt=at;}else {Object.keys(p).forEach(function(key){if(['id','version','updatedAt','__rowNumber','muscleTags','searchTags'].indexOf(key)<0)row[key]=p[key];});if(p.muscleTags)row.muscleTagsJson=json_(p.muscleTags);if(p.searchTags)row.searchTagsJson=json_(p.searchTags);}
     validateExerciseLoading_(row);var after=cleanRecord_(row);delete before.updatedAt;delete after.updatedAt;delete before.version;delete after.version;if(json_(before)===json_(after))return{changed:false,entityVersion:version,patch:{type:'exercise',exercise:cleanRecord_(row)}};row.version=version+1;row.updatedAt=at;touch(PHOENIX.SHEETS.EXERCISES,row);audit('exercise',row.id,op.type.toLowerCase(),before,cleanRecord_(row));return{changed:true,entityVersion:row.version,patch:{type:'exercise',exercise:cleanRecord_(row)}};
+  }
+  // A workout started on the device, possibly without signal and hours ago. What he trained from is kept as it was.
+  if(op.type==='SESSION_START'){
+    var begun=p.session||{};rows=contextRecords_(context,PHOENIX.SHEETS.SESSIONS);row=rows.find(function(x){return String(x.id)===String(op.entityId);});
+    if(row)return{changed:false,entityVersion:Number(row.entityVersion||row.revision||1)};
+    assert_(op.entityId&&begun.templateId&&['strength','cardio','recovery'].indexOf(begun.kind)>=0&&Array.isArray(begun.prescription)&&begun.prescription.length,'This workout has no exercises to start.','SESSION_START_INVALID');
+    var metaRows=contextRecords_(context,PHOENIX.SHEETS.META),metaRow=function(key){var found=metaRows.find(function(x){return x.key===key;});if(!found){found={key:key,value:''};metaRows.push(found);}return found;};
+    var activeRow=metaRow(PHOENIX.ACTIVE_SESSION_KEY),other=activeRow.value&&rows.find(function(x){return String(x.id)===String(activeRow.value)&&x.status==='active';});
+    if(other){
+      var otherDraft=parseJson_(other.draftJson,null),logged=Boolean(otherDraft&&(otherDraft.exercises||[]).some(function(ex){return(ex.sets||[]).some(function(set){return set.status==='complete'||set.attemptStatus==='logged';});}));
+      if(logged&&p.replaceActive!==true){versionConflict(op,1);return{conflict:true};}
+      before=publicSession_(other);other.status='incomplete';other.completedAt=at;other.updatedAt=at;other.deletedAt=at;other.deletedBy='phoenix';other.deleteReason='replaced-by-new-start';touch(PHOENIX.SHEETS.SESSIONS,other);audit('session',other.id,'replaced',before,publicSession_(other));
+    }
+    var templateIds=contextRecords_(context,PHOENIX.SHEETS.TEMPLATES).reduce(function(map,x){if(!x.archivedAt)map[x.id]=true;return map;},{}),entries=contextRecords_(context,PHOENIX.SHEETS.ROTATION).filter(function(x){return String(x.active).toLowerCase()!=='false'&&templateIds[x.workoutId];}).sort(function(a,b){return Number(a.position)-Number(b.position);});
+    var place=entries.findIndex(function(x){return String(x.id)===String(p.rotationEntryId);});if(place<0)place=Number(metaRow(PHOENIX.ROTATION_KEY).value||0)%Math.max(1,entries.length);
+    var startedAt=new Date(begun.startedAt);startedAt=isFinite(startedAt)&&startedAt<=new Date()?startedAt.toISOString():at;
+    row={id:String(op.entityId),templateId:begun.templateId,templateName:String(begun.templateName||''),kind:begun.kind,status:'active',startedAt:startedAt,completedAt:'',rotationIndex:place,revision:1,symptomJson:'{}',prescriptionJson:json_(begun.prescription),finalizeKey:'',finalizeResultJson:'',updatedAt:at,rotationCursorJson:json_({rotationEntryId:p.rotationEntryId||'',workoutId:begun.templateId,sequence:place}),deletedAt:'',deletedBy:'',deleteReason:'',draftJson:'',draftVersion:0,entityVersion:1};
+    rows.push(row);touch(PHOENIX.SHEETS.SESSIONS,row);activeRow.value=row.id;touch(PHOENIX.SHEETS.META,activeRow);
+    return{changed:true,entityVersion:1};
   }
   if(op.type==='ACTIVE_PRESCRIPTION_SET'){
     rows=contextRecords_(context,PHOENIX.SHEETS.SESSIONS);row=rows.find(function(x){return String(x.id)===String(op.entityId)&&x.status==='active';});assert_(row,'Active workout was not found.','SESSION_NOT_ACTIVE');

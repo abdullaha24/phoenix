@@ -76,9 +76,14 @@ test('months of training give the same answers and the same records as the curre
     await fresh();
     for (let day = 0; day < 75; day++) {
       mock.timers.tick(36 * 3600_000);
-      const startKey = `start-${day}`, started = await both('startSession', { idempotencyKey: startKey, expectedRevision: boot.revision });
-      if (day % 9 === 0) await both('startSession', { idempotencyKey: startKey, expectedRevision: boot.revision }); // the reply was lost, the phone asks again
-      let session = started.session, version = session.entityVersion;
+// Every other day the workout starts on the phone and is sent later, once with the reply lost.
+      const next = boot.nextSession, local = day % 2 ? { id: `phone-${day}`, templateId: next.id, templateName: next.name, kind: next.kind, startedAt: new Date(Date.now() - 3600_000).toISOString(), prescription: boot.nextPrescription, entityVersion: 1 } : null;
+      const start = local && op('SESSION_START', 'session', local.id, 0, { session: local, rotationEntryId: next.rotationEntryId });
+      const startKey = `start-${day}`, started = local ? null : await both('startSession', { idempotencyKey: startKey, expectedRevision: boot.revision });
+      if (local) { await mutate(start); if (day % 3 === 0) await mutate(start); if (day % 5 === 0) await mutate({ ...start, opId: `again-${day}` }); }
+      if (day % 9 === 0 && !local) await both('startSession', { idempotencyKey: startKey, expectedRevision: boot.revision }); // the reply was lost, the phone asks again
+      let session = started?.session, version = session?.entityVersion;
+      if (local) { session = local; version = 1; }
       const draft = { sessionId: session.id, kind: session.kind, exercises: structuredClone(session.prescription), postCardio: { confirmed: false } };
       if (day % 5 === 2 && draft.exercises.length) {
         const ex = pick(draft.exercises), change = { sessionId: session.id, sessionExerciseId: ex.sessionExerciseId, setCount: ex.sets.length + (day % 2 ? 1 : 0), repMin: 6, repMax: 10, weight: 20 + 5 * Math.floor(chance() * 4), todayOnly: day % 10 === 2 };
@@ -147,4 +152,24 @@ test('unknown requests are refused', async () => {
 test('copying the old Sheet again can never erase a workout logged in the new app', () => {
   assert.equal(missingWorkouts(['a', 'b'], ['a', 'b', 'c']), 0);
   assert.equal(missingWorkouts(['a', 'b', 'new'], ['a', 'b']), 1);
+});
+
+test('a workout started without signal is saved later, and never silently replaces logged work', async () => {
+  const { db, call } = await online(seed());
+  const boot = (await call(db, 'bootstrapApp')).result, next = boot.nextSession;
+  const begin = (id, more) => ({ opId: `start-${id}`, type: 'SESSION_START', entityType: 'session', entityId: id, baseVersion: 0, payload: { rotationEntryId: next.rotationEntryId, session: { id, templateId: next.id, templateName: next.name, kind: next.kind, startedAt: '2026-01-05T10:00:00.000Z', prescription: boot.nextPrescription }, ...more } });
+  const draft = (id, version, logged) => { const exercises = structuredClone(plain(boot.nextPrescription)); if (logged) Object.assign(exercises[0].sets[0], { attemptStatus: 'logged', status: 'complete', actualValue: 5, actualReps: 5 }); return { opId: `draft-${id}`, type: 'ACTIVE_DRAFT_CHECKPOINT', entityType: 'session', entityId: id, baseVersion: version, payload: { sessionId: id, draft: { sessionId: id, exercises } } }; };
+  const send = async (...operations) => plain((await call(db, 'applyMutations', { operations })).result);
+  const active = async () => plain((await call(db, 'bootstrapApp')).result.activeSession);
+
+  assert.deepEqual((await send(begin('empty'), draft('empty', 1, false))).conflicts, []); // start and sets arrive together
+  assert.equal((await active()).startedAt, '2026-01-05T10:00:00.000Z');
+  assert.deepEqual((await send(begin('phone'), draft('phone', 1, true))).conflicts, []); // nothing was logged in the other one
+  assert.equal((await active()).id, 'phone'); assert.equal((await active()).draft.exercises[0].sets[0].actualValue, 5);
+
+  const refused = await send(begin('laptop'), draft('laptop', 1, true));
+  assert.equal(refused.conflicts[0].opId, 'start-laptop'); assert.equal((await active()).id, 'phone', 'the workout with logged sets is untouched');
+  assert.deepEqual((await send(begin('laptop', { replaceActive: true }), draft('laptop', 1, true))).conflicts, []); // he chose this one
+  assert.equal((await active()).id, 'laptop');
+  await assert.rejects(send({ ...begin('bad'), payload: { session: { templateId: next.id, kind: 'strength', prescription: [] } } }), /no exercises/);
 });

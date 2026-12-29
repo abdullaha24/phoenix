@@ -89,6 +89,37 @@ try {
   assert.equal(await other.locator('#view-workout.active').count(), 0);
   step('finishing on one device updates the other when it is opened again');
 
+  // His gym, 29 December 2026: the phone says it is online, but Phoenix cannot be reached.
+  const blocked = route => route.abort('connectionfailed'), logged = () => page.evaluate(() => App.workout.exercises.flatMap(ex => ex.sets).filter(set => set.attemptStatus === 'logged').length);
+  await page.reload(); await ready(page); await saved(page); await page.waitForFunction(() => App.data.nextPrescription);
+  await page.route('**/api/**', blocked); await page.reload(); await ready(page);
+  const pressed = Date.now(); await page.locator('#today-action').click(); await page.locator('#view-workout.active .set-log').first().waitFor();
+  step(`a workout starts without a connection, in ${Date.now() - pressed} ms`);
+  await page.locator('.set-log').first().click(); await page.waitForTimeout(1200); await page.screenshot({ path: `${pictures}/started-offline-390-dark.png` });
+  await page.reload(); await ready(page); assert.equal(await page.locator('#today-action').textContent(), 'Resume'); await page.locator('#today-action').click(); assert.equal(await logged(), 1);
+  await page.locator('#workout-menu').click(); await page.locator('#sheet-discard').click(); await page.locator('#confirm-action').click();
+  await page.waitForFunction(() => !App.data.activeSession && !Sync.pending()); await page.reload(); await ready(page); assert.equal(await page.evaluate(() => App.data.activeSession), null);
+  step('it survives closing the app, and can be discarded');
+  await page.locator('#today-action').click(); await page.locator('.set-log').first().waitFor();
+  while (await page.locator('.set-log').count()) await page.locator('.set-log').first().click();
+  await page.locator('#finish-workout').click(); await page.locator('#save-workout-finish').click(); await page.waitForTimeout(500);
+  await page.reload(); await ready(page); await page.getByText('Saved on this device').waitFor();
+  await page.unroute('**/api/**', blocked); await page.evaluate(() => Sync.retry());
+  await page.waitForFunction(() => App.data.recentHistory.length === 2 && !App.data.activeSession, null, { timeout: 20_000 }); await saved(page);
+  assert.ok(await page.evaluate(() => App.data.recentHistory[0].sets.length > 0 && App.data.recentHistory[0].sets.every(set => set.status === 'complete')));
+  step('a whole workout done without a connection is saved when it returns');
+
+  // Both devices start one. The phone, which logged a set without a connection, is asked which to keep.
+  await other.evaluate(() => { Device.checkedAt = 0; document.dispatchEvent(new Event('visibilitychange')); }); await other.waitForFunction(() => App.data.recentHistory.length === 2);
+  await page.route('**/api/**', blocked); await page.locator('#today-action').click(); await page.locator('.set-log').first().click(); await page.waitForTimeout(1000);
+  await other.locator('.bottom-nav [data-nav="today"]').click(); await other.locator('#today-action').click(); await other.locator('.set-log').first().click(); await other.waitForTimeout(1200); await saved(other);
+  await page.unroute('**/api/**', blocked); await page.evaluate(() => Sync.retry());
+  await page.waitForFunction(() => App.sync.state === 'conflict', null, { timeout: 20_000 }); await page.locator('#sync-status').click(); await page.locator('#conflict-keep').click(); await saved(page);
+  assert.equal(await logged(), 1); const kept = await page.evaluate(() => App.data.activeSession.id);
+  await page.reload(); await ready(page); await page.waitForFunction(() => !Device.opening); assert.equal(await page.evaluate(() => App.data.activeSession.id), kept);
+  await page.locator('#today-action').click(); await page.locator('#workout-menu').click(); await page.locator('#sheet-discard').click(); await page.locator('#confirm-action').click(); await page.waitForFunction(() => !App.data.activeSession); await saved(page);
+  step('two workouts started at once: he chooses, and the choice is kept');
+
   // The laptop opens from an old copy after the phone changed something.
   await other.goto('about:blank');
   await page.locator('.bottom-nav [data-nav="plan"]').click(); await page.locator('[data-plan-tab="workouts"]').click(); await page.locator('[data-workout-edit]').first().click();

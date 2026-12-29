@@ -54,12 +54,13 @@ window.__PHOENIX_MOCK__ = (() => {
     const result=applyMutationOperation_(context,operation,()=>{},()=>false,[]);
     tables.Templates.forEach(row=>{const w=rotation.find(x=>x.id===row.id);const value={...row,items:JSON.parse(row.itemsJson)};if(w)Object.assign(w,value);else rotation.push({...value,rotationEntry:null});});
     exercises.forEach(ex=>{ex.states=tables.ExerciseState.filter(state=>state.exerciseId===ex.id);ex.state=ex.states[0]||null;});
-    if(activeSession&&tables.Sessions[0])activeSession=publicSession_(tables.Sessions[0]);
+    if(operation.type==='SESSION_START')activeSession=publicSession_(tables.Sessions.at(-1));
+    else if(activeSession&&tables.Sessions[0])activeSession=publicSession_(tables.Sessions[0]);
     return result;
   };
   const applyOperation = operation => {
     const payload=operation.payload||{}, type=operation.type;
-    if(type==='ACTIVE_PRESCRIPTION_SET'||['STARTING_WEIGHT_SET','WORKOUT_UPDATE','WORKOUT_CREATE'].includes(type))return nativeOperation(operation);
+    if(['ACTIVE_PRESCRIPTION_SET','SESSION_START'].includes(type)||['STARTING_WEIGHT_SET','WORKOUT_UPDATE','WORKOUT_CREATE'].includes(type))return nativeOperation(operation);
     if(type==='STARTING_WEIGHT_SET'){
       const workout=rotation.find(x=>x.id===payload.workoutId), item=workout&&workout.items.find(x=>x.slotId===payload.slotId);
       if(!item)throw new Error('Workout slot was not found.');
