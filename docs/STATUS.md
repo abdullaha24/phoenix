@@ -10,6 +10,7 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 
 ## Last done
 
+- **Old trends stayed on a device, fixed 30 December 2026.** He still saw wrong trends after the correction below. The server was right. If the history download was cut off once, the device never asked again. That this happened on his phone is likely, not proven.
 - **Weight step per workout, 30 December 2026, at his request.** The workout editor in Plan has "Goes up by (kg)" for each exercise. Behaviour is in [PRODUCT.md](PRODUCT.md).
 - **Old barbell weights corrected, 30 December 2026, at his request.** Until 13 October he counted the bar as 40 kg, not 20. 34 barbell sets in the 9 workouts from 15 September to 11 October, and squat and overhead press on 19 October (6 sets, now 40 and 35), are 20 kg lower, saved with the app's own `correctSession`. Rehearsed on a copy first: no next target moved. Left alone: the 23 September Day B, which is test data. Planned weights on those old sets still show the old numbers.
 - **Training review, 30 December 2026.** Plan he chose: Day A glute press becomes leg press 3 x 8–12; Day B assisted chin-up becomes seated leg curl 3 x 8–12, squat 4 sets; Day C split squat 4 sets, glute press becomes lateral raise 3 x 12–20. He keeps bench and both overhead presses as they are. He dislikes glute press, glute bridge and assisted chin-ups. His gym has a leg press.
@@ -21,7 +22,6 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
   - Exercise card: name and one line. Menu: Replace exercise, Change targets, Report pain.
   - One Finish button, one sheet, then a summary of what was done and what changes next time. Cardio is an optional line on that sheet. Nothing logged asks "Skip this day?".
   - Plan is the only place to edit workouts, exercises and weights. Settings holds gym equipment and restarting an exercise paused after pain.
-  - Fixed on the way: Delete session and Restore in Progress did nothing; a false "Discard unsaved workout changes?" question; Today said "Start session" during a workout.
 
 ## Decisions he made
 

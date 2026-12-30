@@ -61,7 +61,9 @@ const Device = {
       if (Sync.pending()) return; // the save in progress fetches the latest when it ends
       const writes = this.writes, answer = await this.fetchPlan();
       // If something was saved here meanwhile, this answer is already out of date.
-      if (answer.seq === this.seq || Sync.pending() || this.writes !== writes) return;
+      if (Sync.pending() || this.writes !== writes) return;
+      // The plan is up to date, but the history may not be: its download can be cut off after the plan arrives.
+      if (answer.seq === this.seq) { if (answer.log !== this.logSeq) await this.fetchLog(); return; }
       App.data = await this.adopt(answer, false);
       this.idle().then(() => this.redraw());
     } catch { /* The copy stays on screen. A failed save has its own message. */ }

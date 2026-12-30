@@ -128,6 +128,15 @@ try {
   await other.goto(site.url); await other.waitForFunction(() => typeof App !== 'undefined' && App.data && slotWorkingLoad(App.data.rotation[0].items[0]) === 42.5, null, { timeout: 10_000 });
   step('a device with an old copy catches up by itself');
 
+  // The laptop gets the plan, but the signal drops before the history arrives.
+  const corrected = () => App.data.progress.strength.some(trend => trend.points.some(point => point.weight === 77)), lost = route => route.abort('connectionfailed');
+  await other.waitForFunction(() => !Device.opening); await other.waitForTimeout(500);
+  await page.evaluate(async () => { const old = App.data.recentHistory[0]; await Server.call('correctSession', { sessionId: old.id, idempotencyKey: 'fix-old', expectedRevision: App.data.revision, sets: old.sets.map((set, i) => (i ? set : { ...set, actualWeight: 77 })) }); });
+  await other.route('**/api/call/getLog', lost); await other.reload(); await ready(other); await other.waitForFunction(() => !Device.opening); await other.waitForTimeout(800);
+  assert.equal(await other.evaluate(corrected), false);
+  await other.unroute('**/api/call/getLog', lost); await other.reload(); await ready(other); await other.waitForFunction(corrected, null, { timeout: 10_000 });
+  step('a corrected old workout reaches the trends, even after a lost connection');
+
   const opening = [];
   for (let i = 0; i < 5; i++) { await page.reload(); await ready(page); opening.push(await page.evaluate(() => Math.round(performance.now()))); }
   step(`opens in about ${opening.sort((a, b) => a - b)[2]} ms from the copy on the device`);
