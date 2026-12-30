@@ -12,7 +12,7 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
 
 - **Weight step per workout, 30 December 2026, at his request.** The workout editor in Plan has "Goes up by (kg)" for each exercise. Behaviour is in [PRODUCT.md](PRODUCT.md).
 - **Old barbell weights corrected, 30 December 2026, at his request.** Until 13 October he counted the bar as 40 kg, not 20. 34 barbell sets in the 9 workouts from 15 September to 11 October, and squat and overhead press on 19 October (6 sets, now 40 and 35), are 20 kg lower, saved with the app's own `correctSession`. Rehearsed on a copy first: no next target moved. Left alone: the 23 September Day B, which is test data. Planned weights on those old sets still show the old numbers.
-- **Training review, 30 December 2026.** Plan he is moving to, not yet in the app: Day A glute press becomes leg press 3 x 8–12; Day B assisted chin-up becomes seated leg curl 3 x 8–12, squat 4 sets; Day C split squat 4 sets, glute press becomes lateral raise 3 x 12–20. He keeps bench and both overhead presses as they are. He dislikes glute press, glute bridge and assisted chin-ups. His gym has a leg press.
+- **Training review, 30 December 2026.** Plan he chose: Day A glute press becomes leg press 3 x 8–12; Day B assisted chin-up becomes seated leg curl 3 x 8–12, squat 4 sets; Day C split squat 4 sets, glute press becomes lateral raise 3 x 12–20. He keeps bench and both overhead presses as they are. He dislikes glute press, glute bridge and assisted chin-ups. His gym has a leg press.
 - **Start without a connection, 29 December 2026.** In the gym, Start failed with "No connection to Phoenix". The server was healthy and nothing had been released since the 25th, so his phone's network could not reach it; which network, and why, is not known. Start now works from the copy on the phone and is sent later, like a logged set.
 - **Streamlining, 25 December 2026.** He used the app, was interviewed, and approved every part below. Behaviour is in [PRODUCT.md](PRODUCT.md).
   - Set row: weight, minus, reps, plus, Log. A hit is 1 tap, one rep short is 2, no keyboard. Tap the weight to change it; the change carries to later unlogged sets.
@@ -43,7 +43,7 @@ Do not reopen these unless he does.
 
 - Ask how the new logging felt in the gym, then fix what he hit.
 - Found, not fixed: an abandoned session from September is still marked active in the database. `refreshSharedLoad_` takes the first active session it finds, so changing a weight in Plan during a workout may not reach that workout's remaining sets. It should use the active session id in Meta.
-- Put the plan above into the app once he confirms the leg press starting weight.
+- He is putting that plan into the app himself. Do not enter it for him; read the live plan before advising.
 - Ask him about an automatic backup outside Cloudflare, for example a weekly file in his Google Drive. Cloudflare's own undo covers 7 days.
 
 ## Not tested
