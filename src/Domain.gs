@@ -69,11 +69,12 @@ function normalizeStartingLoad_(exercise,value) {
   return weight;
 }
 
+// increment is this workout's own weight step. 0 means the exercise's step from the library.
 function managedPrescription_(template,item,exercise,states,orderIndex,options) {
   var role=item.role||'accessory',policy=item.policy||'double-progression',key=progressionStateKey_(exercise.id,role,policy),state=states[key]||defaultExerciseState_(exercise,item);
   var count=Number(item.sets||2),min=Number(item.repMin||1),max=Number(item.repMax||min),targets=parseJson_(state.setTargetsJson,[]),weight=Number(state.workingWeight===undefined?item.startWeight||0:state.workingWeight);
   var reason=state.safetyHold?recommendation_('SAFETY_HOLD'):recommendation_(['GETTING_STARTED','BUILD_VOLUME','INTRODUCTION'].indexOf(state.recommendationCode)>=0?'BUILD_REPS':state.recommendationCode||'BUILD_REPS',parseJson_(state.recommendationInputsJson,{}));
-  return {sessionExerciseId:uuid_(),slotId:item.slotId,exerciseId:exercise.id,substitutionFor:'',name:exercise.name,movementFamily:movementFamily_(exercise),equipment:exercise.equipment,measureUnit:exercise.measureUnit||'reps',weightConvention:exercise.weightConvention||'',role:role,policy:policy,orderIndex:orderIndex,restSeconds:Number(item.restSeconds||90),phase:'build',repMin:min,repMax:max,managed:true,programVersion:item.programVersion||'',configuredSets:count,safetyHold:Boolean(state.safetyHold),reason:reason,
+  return {sessionExerciseId:uuid_(),slotId:item.slotId,exerciseId:exercise.id,substitutionFor:'',name:exercise.name,movementFamily:movementFamily_(exercise),equipment:exercise.equipment,measureUnit:exercise.measureUnit||'reps',weightConvention:exercise.weightConvention||'',role:role,policy:policy,orderIndex:orderIndex,restSeconds:Number(item.restSeconds||90),increment:Number(item.increment||0),phase:'build',repMin:min,repMax:max,managed:true,programVersion:item.programVersion||'',configuredSets:count,safetyHold:Boolean(state.safetyHold),reason:reason,
     sets:Array.from({length:count},function(_,index){var target=policy==='strength-linear'?Math.max(min,Math.min(max,Number(state.repTarget||min))):Math.max(min,Math.min(max,Number(targets[index]||min)));return {index:index+1,plannedWeight:weight,plannedReps:target,plannedValue:target,actualWeight:weight,actualReps:'',actualValue:'',rir:'',status:state.safetyHold?'skipped':'pending'};})};
 }
 
@@ -89,7 +90,7 @@ function progressManagedState_(state,exercise,result,response) {
   if(['incomplete','interrupted','equipment-limited','symptom-modified'].indexOf(classification)>=0)return finish('EXCLUDED');
   // A deliberate today-only change is the one exception to carrying the work forward.
   if(result.sessionOnlyAdjustment||result.sessionOnlyDose||result.sessionOnlyWeight)return finish('HELD');
-  var dose=parseJson_(next.managedDoseJson,{}),min=Number(result.repMin||dose.repMin||1),max=Number(result.repMax||dose.repMax||min),step=Number(exercise.increment||1),count=sets.length;
+  var dose=parseJson_(next.managedDoseJson,{}),min=Number(result.repMin||dose.repMin||1),max=Number(result.repMax||dose.repMax||min),step=Number(result.increment||exercise.increment||1),count=sets.length;
   var weights=sets.map(function(set){return Number(set.actualWeight);}),performed=Math.max.apply(null,weights);
   if(weights.some(function(weight){return !isFinite(weight)||weight<0;}))return finish('HELD');
   // The heaviest logged work set supplies the next load. Unequal loads remain valid history,

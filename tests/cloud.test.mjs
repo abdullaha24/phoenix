@@ -104,7 +104,7 @@ test('months of training give the same answers and the same records as the curre
       await fresh();
       const strength = boot.rotation.filter(row => row.kind === 'strength');
       if (day % 4 === 1) { const workout = pick(strength), slot = pick(workout.items); await mutate(op('STARTING_WEIGHT_SET', 'workout', workout.id, workout.version, { workoutId: workout.id, slotId: slot.slotId, weight: 10 + 5 * Math.floor(chance() * 10) })); }
-      if (day % 8 === 6) { const workout = pick(strength), items = structuredClone(workout.items); items[0].sets = 2 + Math.floor(chance() * 3); await mutate(op('WORKOUT_UPDATE', 'workout', workout.id, workout.version, { items })); }
+      if (day % 8 === 6) { const workout = pick(strength), items = structuredClone(workout.items); items[0].sets = 2 + Math.floor(chance() * 3); items[items.length - 1].increment = pick([1, 2.5, 10]); await mutate(op('WORKOUT_UPDATE', 'workout', workout.id, workout.version, { items })); }
       if (day % 15 === 7) { await fresh(); await mutate(op('ROTATION_REPLACE', 'rotation', 'rotation', boot.rotationVersion, { entries: boot.rotationEntries.slice().reverse().map(({ id, workoutId }) => ({ id, workoutId })) })); }
       if (day % 16 === 9) await mutate(op('EXERCISE_CREATE', 'exercise', `made-${day}`, 0, { id: `made-${day}`, name: `Made ${day}`, movementFamily: 'hinge', equipment: 'cable', weightConvention: 'stack-total', increment: 2.5 }));
       if (day % 10 === 8) {
@@ -120,6 +120,21 @@ test('months of training give the same answers and the same records as the curre
     await sameRecords('the last day');
     assert.ok(steps > 500 && refused > 5, `only ${steps} steps and ${refused} refusals were compared`);
   } finally { mock.timers.reset(); }
+});
+
+test('a workout\'s own weight step is used when it finishes, and again when history is replayed', async () => {
+  const { db, call } = await online(seed()), boot = async () => (await call(db, 'bootstrapApp')).result;
+  await boot(); let now = await boot(); const workout = now.nextSession, items = structuredClone(workout.items);
+  items[0].increment = 7.5;
+  await call(db, 'applyMutations', { operations: [{ opId: 'step', type: 'WORKOUT_UPDATE', entityType: 'workout', entityId: workout.id, baseVersion: workout.version, payload: { items } }] });
+  now = await boot(); const { session } = (await call(db, 'startSession', { idempotencyKey: 'start', expectedRevision: now.revision })).result, planned = session.prescription[0].sets[0].plannedWeight;
+  const exercises = structuredClone(session.prescription); for (const ex of exercises) { ex.increment = 99; for (const set of ex.sets) Object.assign(set, { status: 'complete', attemptStatus: 'logged', actualReps: ex.repMax, actualValue: ex.repMax, actualWeight: set.plannedWeight }); }
+  await call(db, 'completeSession', { sessionId: session.id, idempotencyKey: 'finish', status: 'complete', expectedRevision: now.revision + 1, exercises });
+  const weights = async () => (await call(db, 'previewWorkout', { workoutId: workout.id })).result.prescription.map(ex => ex.sets[0].plannedWeight), done = await weights();
+  assert.equal(done[0], planned + 7.5); assert.ok(done.every((weight, i) => weight - session.prescription[i].sets[0].plannedWeight < 20), 'the phone cannot choose the step');
+  now = { ...await boot(), ...(await call(db, 'getLog')).result };
+  await call(db, 'correctSession', { sessionId: session.id, idempotencyKey: 'same', expectedRevision: now.revision, sets: now.recentHistory[0].sets });
+  assert.deepEqual(await weights(), done, 'editing an old workout must not lose the step');
 });
 
 test('two devices saving at the same moment never overwrite each other, and a broken save leaves nothing behind', async () => {

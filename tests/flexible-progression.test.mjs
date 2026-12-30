@@ -45,3 +45,12 @@ test('workout editor displays shared current load without treating an untouched 
  const values={exercise:'bench',role:'secondary',policy:'double-progression',sets:'3',min:'8',max:'12',start:'50',rest:'120'},node={dataset:{slotId:'slot'},querySelector:q=>({value:values[q.slice(6,-1)],dataset:{loadBaseline:'50'}})};
  assert.equal(c.editedWorkoutItems({items:[old]},[node])[0].startWeight,40);values.start='55';assert.equal(c.editedWorkoutItems({items:[old]},[node])[0].startWeight,55);
 });
+
+const stepped=(items,increment)=>JSON.parse(items).map(item=>({...item,increment}));
+test('each workout adds its own weight step to a load both workouts share',()=>{const {c,t}=runtime();mutate(c,'WORKOUT_UPDATE',{items:stepped(t.Templates[0].itemsJson,10)},'a','step',1);assert.equal(t.ExerciseState[0].workingWeight,40,'changing only the step resets nothing');
+ const day=id=>c.previewWorkout({workoutId:id}).prescription[0];c.updateStatesFromResult_({sessionId:'one',exercises:[logged(day('a'),12)]},'later');assert.equal(day('c').sets[0].plannedWeight,50);
+ c.updateStatesFromResult_({sessionId:'two',exercises:[logged(day('c'),12)]},'later');assert.equal(day('a').sets[0].plannedWeight,55,'Day C still uses the 5 kg step from the library');});
+test('a step changed mid-workout applies to that workout and survives Change targets',()=>{const {c,t}=runtime(),{session,p}=active(c,t);let r=mutate(c,'WORKOUT_UPDATE',{items:stepped(t.Templates[0].itemsJson,2.5)},'a','step',1);assert.equal(r.patches[0].active.session.prescription[0].increment,2.5);
+ r=mutate(c,'ACTIVE_PRESCRIPTION_SET',{sessionExerciseId:p.sessionExerciseId,setCount:3,repMin:8,repMax:10,weight:45},session.id,'edit',2);assert.equal(r.patches[0].active.session.prescription[0].increment,2.5);assert.equal(JSON.parse(t.Templates[0].itemsJson)[0].increment,2.5);});
+test('a wrong step is refused, and replacing the exercise for good drops the old step',()=>{const {c,t}=runtime();for(const bad of [0,-5,51,'x'])assert.throws(()=>mutate(c,'WORKOUT_UPDATE',{items:stepped(t.Templates[0].itemsJson,bad)},'a','bad'+bad,1),/Weight step must be above 0/);
+ mutate(c,'WORKOUT_UPDATE',{items:stepped(t.Templates[0].itemsJson,10)},'a','ok',1);t.Exercises.push({...t.Exercises[0],id:'incline'});c.setPermanentSubstitution_('a','a-bench','bench','incline');assert.equal('increment' in JSON.parse(t.Templates[0].itemsJson)[0],false);});

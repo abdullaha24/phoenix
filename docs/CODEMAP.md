@@ -44,6 +44,7 @@ Where things are and what catches people out. Search for the names; line numbers
 - **Popup footers are automatic.** `openSheet` pins the last `.dialog-actions` or `.finish-actions` to the bottom and scrolls the rest.
 - **On a phone the timer sits exactly where the bottom menu is**, and the menu is hidden while the workout is open. Same height variable, so messages (`.toast`) clear both.
 - **An unlogged set has no result.** The number on its stepper is kept as "picked reps" on the draft, apart from the result, so an unlogged set can never reach history with a value.
+- **A workout's own weight step is the "increment" on its item (read by `weightStep`), and is absent when it equals the library step.** It is copied into the prescription at Start (0 means the library step), so finishing and replaying history use the step that workout had. A replaced exercise must drop it.
 - **`WORKOUT_UPDATE` compares with the weight the plan started from, not the current one.** Going back to that first weight looks unchanged, so `resetWeights` sends it as `STARTING_WEIGHT_SET`.
 - **Main layout changes are at 350, 720 and 1024 px**, with small adjustments at 390, 480 and 1199. Set rows wrap to two lines at 350, and get tighter at 374. From 1024 px the header becomes the sidebar.
 - **Browser-check pictures use a fallback font**, because the check blocks the internet. Judge layout there, and lettering in `npm run preview` or the live pictures.
