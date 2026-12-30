@@ -1,18 +1,17 @@
 # Status: read this first
 
-The handover between sessions. It loads automatically. Rewrite it in place, keep it under 60 lines, and delete what is no longer true: Git holds the history.
-
-**Updated:** 29 December 2026
+The handover between sessions. It loads automatically. Rewrite it in place, keep it under 60 lines, and delete what is no longer true: Git holds the history. **Updated:** 30 December 2026
 
 ## Now
 
 - **Phoenix runs on Cloudflare.** Is it online and up to date: `npm run cloud -- status`. How it works: [CLOUD.md](CLOUD.md).
 - **The streamlined version is live** (released 25 December 2026). He started a real workout on it on 29 December 2026: ask how it felt before changing more.
-- The old Google app and its Sheet are frozen as a fallback.
-- No work is in progress.
+- The old Google app and its Sheet are frozen as a fallback. No work is in progress.
 
 ## Last done
 
+- **Old barbell weights corrected, 30 December 2026, at his request.** Until 13 October he counted the bar as 40 kg, not 20. 34 barbell sets in the 9 workouts from 15 September to 11 October are now 20 kg lower, saved with the app's own `correctSession`. Rehearsed on a copy first: no next target moved. Left alone: 19 October (squat 60 and overhead press 55 look 20 kg too high, he has not confirmed) and the 23 September Day B, which is test data. Planned weights on those old sets still show the old numbers.
+- **Training review, 30 December 2026.** Told him, nothing changed in the plan: few workouts since 14 November, sets that stop at the target, little leg work, bench stuck at 70 kg (restart at 60), no direct side-shoulder work.
 - **Start without a connection, 29 December 2026.** In the gym, Start failed with "No connection to Phoenix". The server was healthy and nothing had been released since the 25th, so his phone's network could not reach it; which network, and why, is not known. Start now works from the copy on the phone and is sent later, like a logged set.
 - **Streamlining, 25 December 2026.** He used the app, was interviewed, and approved every part below. Behaviour is in [PRODUCT.md](PRODUCT.md).
   - Set row: weight, minus, reps, plus, Log. A hit is 1 tap, one rep short is 2, no keyboard. Tap the weight to change it; the change carries to later unlogged sets.
@@ -22,7 +21,6 @@ The handover between sessions. It loads automatically. Rewrite it in place, keep
   - One Finish button, one sheet, then a summary of what was done and what changes next time. Cardio is an optional line on that sheet. Nothing logged asks "Skip this day?".
   - Plan is the only place to edit workouts, exercises and weights. Settings holds gym equipment and restarting an exercise paused after pain.
   - Fixed on the way: Delete session and Restore in Progress did nothing; a false "Discard unsaved workout changes?" question; Today said "Start session" during a workout.
-- **Cloudflare version, restyle, ADHD reply rules, 25 December 2026.** See Git history and [BACKEND-MOVE.md](BACKEND-MOVE.md#result).
 
 ## Decisions he made
 
@@ -44,14 +42,15 @@ Do not reopen these unless he does.
 
 - Ask how the new logging felt in the gym, then fix what he hit.
 - Found, not fixed: an abandoned session from September is still marked active in the database. `refreshSharedLoad_` takes the first active session it finds, so changing a weight in Plan during a workout may not reach that workout's remaining sets. It should use the active session id in Meta.
+- Assisted Chinup: 60 gave 3 reps and 100 gave 8, so the number looks like assistance. The app adds weight on success, which would make it easier. Ask him, then fix.
 - Ask him about an automatic backup outside Cloudflare, for example a weekly file in his Google Drive. Cloudflare's own undo covers 7 days.
 
 ## Not tested
 
 - The new version on a real phone, with a real on-screen keyboard, in a real workout. It passed the browser check at five widths in both themes, and was looked at by eye at 320, 350, 360, 390 and 1440 px.
 - The live screens after this release: opening them needs his passkey. `status` confirmed the page online matches the repo.
+- Delete session and Restore: covered only by a unit test with a stand-in server.
 - Cloudflare's 10 ms limit for the new finish summary. It is a small calculation per exercise with no extra reads, but it was not measured on the live server.
-- Delete session and Restore are covered only by a unit test with a stand-in server.
 - Why his phone could not reach Phoenix on 29 December 2026, on strong Wi-Fi. It reached it minutes later, at 13:57 UTC, and saved a start. Eight test connections inside Pakistan all reached `workers.dev`, so a general block is unlikely. Cloudflare's status page listed its Karachi and Lahore data centres as under maintenance, which can send traffic a longer way round: likely, not proven.
 
 ## To go back
