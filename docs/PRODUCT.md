@@ -4,7 +4,7 @@ Phoenix is a single-user, mobile-first training logger that runs on Cloudflare (
 
 ## Product scope
 
-- Approved Day A → Day B → Day C strength rotation, intended for three nonconsecutive days per week. Seated leg curls follow supported split squats on Day A and back squats on Day B; Day C stays unchanged. Walking is guidance outside the rotation.
+- Day A → Day B → Day C strength rotation, meant for three nonconsecutive days a week. He edits the exercises himself in Plan, so the live app is the only record of them. Walking is guidance outside the rotation.
 - Your selected sets, rep range, load and progression path apply from the first session. There is no programme introduction, exercise exposure ramp, or calibration graduation.
 - Strength progression adds the configured load increment after all selected targets are met; double progression builds each set toward the upper range, then adds load and returns to the lower range. The configured exposure frequency is respected. Fixed progression repeats the selected work.
 - The same exercise, role and progression path share working load and rep progress across workout days. Primary and secondary work remain separate. Each workout keeps its own selected set count and range.
@@ -30,7 +30,7 @@ Phoenix is a single-user, mobile-first training logger that runs on Cloudflare (
 - Dark and light themes, optimistic local interaction, and persistent active-workout/mutation recovery on the current browser.
 - A whole workout, from Start to Finish, works without a connection and is sent when it returns. If another device already has a workout with logged sets, he is asked which to keep.
 - Visible Saved, Saving, Retry, and conflict states. Pending writes are serialized, idempotent, and retained through reload; reopening Phoenix is required to resume sync after the tab is closed.
-- No nutrition, body measurements, reminders, notes, plate calculator, Smith-machine work, or fixed-path resistance machines.
+- No nutrition, body measurements, reminders, notes or plate calculator.
 
 ## Architecture
 

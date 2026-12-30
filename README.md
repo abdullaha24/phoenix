@@ -11,7 +11,7 @@ A fast, phone-first gym logger for one person. It opens on today's workout, reco
 | `src/` | The app. Screens and training rules. |
 | `cloud/` | Server, database, sign-in and offline use ([how it works](docs/CLOUD.md)). |
 | `tests/`, `tools/` | Automatic tests, local preview and the release command. |
-| `docs/` | [Product rules](docs/PRODUCT.md), [releasing](docs/RELEASE.md), [status and handover](docs/STATUS.md), [code map](docs/CODEMAP.md), [first-time setup and troubleshooting](docs/SETUP.md), [research](docs/RESEARCH.md), [training plan](docs/fitness-plan-and-progression.html), [original brief](docs/brief/). |
+| `docs/` | [Product rules](docs/PRODUCT.md), [status and handover](docs/STATUS.md), [code map](docs/CODEMAP.md), [training research and his preferences](docs/RESEARCH.md), [original brief](docs/brief/). |
 | `archive/` | Old releases, reports and screenshots. History only. |
 | `AGENTS.md` | The rules Claude follows here. |
 
@@ -21,4 +21,5 @@ A fast, phone-first gym logger for one person. It opens on today's workout, reco
 | `npm run preview` | The app with sample data at http://127.0.0.1:4173 |
 | `npm run cloud -- status` | Whether Phoenix is online and matches this repo. |
 | `npm run cloud -- deploy` | Test, release, verify, push. |
-| `npm run rollback` | Puts the previous version back. |
+
+To undo a release, see [Undo](docs/CLOUD.md#undo). `npm run ship`, `rollback` and `live` belong to the old Google app: do not use them.

@@ -12,7 +12,7 @@ Phoenix is Abdullah's own gym logger (Cloudflare Workers + D1, used on a phone m
 | Any code change | [Code map](docs/CODEMAP.md) |
 | Behaviour or saving | [Product rules](docs/PRODUCT.md) |
 | Look and layout | Design below, then [DESIGN.md](DESIGN.md) |
-| Training content | [Research](docs/RESEARCH.md), [training plan](docs/fitness-plan-and-progression.html) |
+| Training content | [Research and his preferences](docs/RESEARCH.md). His plan itself is only in the app: read it live |
 | Server, database, sign-in, releasing, undoing | [Cloud](docs/CLOUD.md), [why Cloudflare](docs/BACKEND-MOVE.md) |
 | The old Google app, kept as a fallback | [Old releases](docs/RELEASE.md) |
 

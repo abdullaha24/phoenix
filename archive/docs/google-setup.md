@@ -1,6 +1,6 @@
 # First-time setup and troubleshooting
 
-Phoenix is already set up. To change or release it, see [RELEASE.md](RELEASE.md). This page is for a brand-new copy in another Google account, and for fixing problems.
+Phoenix is already set up. To change or release it, see [CLOUD.md](../../docs/CLOUD.md). This page is for a brand-new copy in another Google account, and for fixing problems.
 
 ## A brand-new copy
 

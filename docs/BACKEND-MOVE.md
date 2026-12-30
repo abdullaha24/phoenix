@@ -1,8 +1,8 @@
 # Moving off Google Sheets: research and recommendation
 
-**Status: built and online as a test copy. The live Google app has not changed.** How it works: [CLOUD.md](CLOUD.md). Progress: [STATUS.md](STATUS.md).
+**Done on 25 December 2026.** This is why Cloudflare was chosen. How it works: [CLOUD.md](CLOUD.md).
 
-## Why Phoenix is slow
+## Why Phoenix was slow on Google
 
 Measured read-only on the live app from a cloud machine, three opens. His phone will differ.
 
